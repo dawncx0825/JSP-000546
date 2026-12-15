@@ -8,6 +8,12 @@ The paper applies [OpenAI's absolute spectral height inequality, Theorem 2.1](ht
 
 Run `python3 scripts/verify.py` from this directory with Python 3.9 or later and assertions enabled. The standard library suffices. The script checks the numerical inequalities using exact rational intervals. It does not check the spectral theorem or the proof as a whole. To rebuild the PDF, run `tectonic paper/main.tex`.
 
+## Lean proof of the full statement
+
+[Proof guide](lean/README.md) · [Main theorem](lean/JSP546/Erdos672.lean) · [Build](lean/BUILD.md) · [Axiom report](lean/axioms.txt)
+
+On 16 December 2026 (UTC+8), Lean 4.34.1 checked `JSP546.erdos_672` for all lengths and exponents in the question. It depends only on `propext`, `Classical.choice` and `Quot.sound`. This second proof uses the formalized Beal spectral inequality in OpenAI/math and proves its own short-length results. It establishes the paper’s conclusion by a different route. The local compilation used cached dependencies. The [source package](lean/) pins the inputs for a separate build.
+
 ## Authorship and review
 
-[dawncx0825](https://github.com/dawncx0825) directed this research and is submitting the argument with extensive assistance from OpenAI Codex in mathematical discovery, internal review, writing and computation. The spectral theorem and local machinery are due to OpenAI. The paper cites the authors responsible for the classical length and prime divisor results. This submission concerns the deduction for primitive progressions. The cited spectral preprint is used as a mathematical result and has not been independently re-proved here. No external acceptance, priority determination or complete Lean verification is claimed.
+[dawncx0825](https://github.com/dawncx0825) directed this research and is submitting the argument with extensive assistance from OpenAI Codex in mathematical discovery, internal review, writing and computation. The spectral theorem and local machinery are due to OpenAI. The paper cites the authors responsible for the classical length and prime divisor results. This submission concerns the deduction for primitive progressions. The cited spectral preprint is used as a mathematical result and has not been independently re-proved here. The Lean proof was developed under the same direction with extensive OpenAI Codex assistance. It uses OpenAI/math, mathlib and an adaptation of Michael Piscitelli’s proof for four squares, with [provenance and licenses](lean/BUILD.md#provenance). The formal proof covers the full original problem. External review and priority determination remain open.

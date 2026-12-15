@@ -1,0 +1,6 @@
+/.lake/
+/vendor/
+*.olean
+*.olean.*
+*.ilean
+*.ir
