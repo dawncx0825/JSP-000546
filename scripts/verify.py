@@ -40,10 +40,10 @@ assert lo(34)>Q('3.5') and lo(100)>Q('4.6')
 for (n,j,c,t),limit in zip([(34,3,'.44','.7'),(43,3,'.44','1.4'),(100,2,'.36','1.1'),(120,2,'.36','1.4')],['.15','.22','.63','.68']):
     c,t=Q(c),Q(t)
     r,s=root(n)
-    # F(sqrt(n)) = ((j-1)c sqrt(n) - 2j - j(4c-1/2)/sqrt(n)) log n - c*t*sqrt(n) + 7.3
+    # G(sqrt(n)) = ((j-1)c sqrt(n) - 2j - j(4c-1/2)/sqrt(n)) log n - c*t*sqrt(n) + 7.3
     v=(j-1)*c*r-2*j-j*(4*c-Q(1,2))/r
     b=v*(lo(n) if v>=0 else hi(n))-c*t*s+Q('7.3')
-    report(f'F at n={n}',b)
+    report(f'G at n={n}',b)
     assert b>Q(limit)
     assert (j-1)*c*lo(n)-4*j/r-c*Q('1.4')>0
     assert c*(n-4)/s-2+Q(1,2)/s>0

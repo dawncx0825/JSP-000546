@@ -1,6 +1,6 @@
 C(23) lower bound 5469252 millionths (rounded down)
-F at n=34 154482 millionths (rounded down)
-F at n=43 229471 millionths (rounded down)
-F at n=100 632159 millionths (rounded down)
-F at n=120 687325 millionths (rounded down)
+G at n=34 154482 millionths (rounded down)
+G at n=43 229471 millionths (rounded down)
+G at n=100 632159 millionths (rounded down)
+G at n=120 687325 millionths (rounded down)
 All rational checks passed.

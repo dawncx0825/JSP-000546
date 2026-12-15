@@ -1,12 +1,21 @@
 # A local price refinement of the spectral comparison
 
-Let the original progression have length at most \(N+1\). Take a suffix of
-length \(n+1\), write it again as \(X_i=a+id\) for \(0\le i\le n\),
-and set \(M=X_n\), \(H=\log M\), \(x=a/M\), \(s=\sqrt n\). If
-the original product is a perfect power with exponent at least \(j\),
-then every prime \(p>N\) in this suffix has maximal valuation at least
-\(j\). This is the only power condition used. We use \(j=2\) for
-squares and \(j=3\) for all larger exponents.
+Let the original progression be \(a_0,a_0+d,\ldots,a_0+Ld\), where
+\(a_0,d\) are positive integers, \(\gcd(a_0,d)=1\) and \(L\le N\).
+Take the suffix of length \(n+1\) starting at \(a=a_0+(L-n)d\), where
+\(n\le L\). Write \(X_i=a+id\) for \(0\le i\le n\), and set \(M=X_n\),
+\(H=\log M\), \(x=a/M\) and \(s=\sqrt n\).
+
+Suppose the original product is an \(\ell\)-th power. For squares take
+\(j=2\) and \(n\ge34\). For \(\ell\ge3\) take \(j=3\) and \(n\ge9\).
+If a prime \(p>N\) divides a suffix term, then \(p\nmid d\) by
+coprimality. If it divided two distinct terms of the original progression,
+it would divide a positive index difference at most \(L\le N\). Thus the
+suffix term carries the entire positive valuation of the product at \(p\),
+which is a multiple of \(\ell\). In particular its valuation is at least
+\(j\). This is the only power condition used below. See
+[SharpSuffix](../JSP546/SharpSuffix.lean) and
+[OddHeight](../JSP546/OddHeight.lean).
 
 ## The local and global estimates
 
@@ -22,12 +31,12 @@ dummy rows. Their unscaled Gram matrix is
  E\begin{pmatrix}5b&-2\\ -2&1/b\end{pmatrix},
  \qquad E=((a+2bd)^2+(bd)^2)/b.
 \]
-The nonzero flags use the same basis \((-i,1),(-1,0)\) as before. The
+The nonzero flags use the basis \((-i,1),(-1,0)\). The
 limiting fee for this flag is
 \[
  \sigma_i=\tfrac12\log V_i,\qquad V_i=b+(i-2b)^2/b.
 \]
-The integral padding and the limit of the spectral inequality are proved
+Since \(V_i\ge n/4>1\), the fee is positive. The integral padding and the limit of the spectral inequality are proved
 in `SharpXi.lean`.
 
 Let \(p\) be a prime in the suffix, \(m=\max_i v_p(X_i)\) and \(t\) any
@@ -51,7 +60,7 @@ Choose integers \(W_i\ge0\), put \(z_i=W_i/1000\), and require
  (2\sqrt8/3)c_i &j=3.
  \end{cases}
 \]
-Taking fourth powers gives an integer test. Write \(r=m\) except when
+Taking fourth powers gives an integer test. For active primes write \(r=m\) except when
 \(j=3,m=2\), when we put \(r=1\). Then
 \[
  z_t r\log p\le 2s w_p-\tfrac23 m\log p.

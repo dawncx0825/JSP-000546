@@ -116,7 +116,7 @@ We now have \(U(\alpha)=E_{ijk}R^2\). Modulo 2 the identity forces \(R\equiv\bet
  (u/2)\beta^2+(b-1)/2+(w/2)(\beta+\beta^4)
     = i+j\beta+k\beta^4.
 \]
-Independence gives \(4\mid u\). When also \(4\mid w\), one has \(j=k=0\), so \(U(\alpha)\) is a square up to sign. ∎
+Independence gives \(4\mid u\). When also \(4\mid w\), one has \(j=k=0\), so \(U(\alpha)\) is a square up to sign. Restoring the odd content \(g\) gives \(c=\pm1/g\) for the original polynomial. ∎
 
 **Lemma 2.** If \(U\) is admissible and \(4\mid w\), there exist an admissible \(B=pX^2+qX+r_0\), an odd rational unit \(m\), and a cubic \(G=aX^3+dX^2+eX+f\in\mathbf Z_{(2)}[X]\) such that
 \[
@@ -245,7 +245,8 @@ The leading coefficient of \(U\) is \(-2h\), its linear coefficient is odd, and 
 
 ## Application to four terms
 
-For the remaining progression \(6u^3,v^3,4w^3,9z^3\) or its reversal, adjacent
+For the remaining primitive progression of positive integers
+\(6u^3,v^3,4w^3,9z^3\) or its reversal, adjacent
 terms are coprime, so \(v,z\) are odd. The progression identities give
 \[
  u^3=2w^3-3z^3,\qquad v^3=8w^3-9z^3 .

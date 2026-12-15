@@ -27,7 +27,7 @@ Write \(c_i=1\) in the first case, \(c_i=|i-j|\) in the second. Test the
 \]
 all agree. The representative of \((a:d)\) passes this test. Indeed if
 \((z,t)=u(a,d)\), every nonzero entry is \(u^{(q-1)/\ell}\) by Fermat's
-theorem. The entry with \(i=j\) vanishes automatically.
+theorem. In the second case, if \(j\le5\), the entry with \(i=j\) vanishes automatically.
 
 The table lists primes for which every surviving representative has \(t=0\)
 in the first case or \(z+jt=0\) in the second. The latter column holds

@@ -10,9 +10,11 @@ Run `python3 scripts/verify.py` from this directory with Python 3.9 or later and
 
 ## Lean proof of the full statement
 
-[Proof guide](lean/README.md) · [Main theorem](lean/JSP546/Erdos672.lean) · [Build](lean/BUILD.md) · [Axiom report](lean/axioms.txt)
+[Proof guide](lean/README.md) · [Main theorem](lean/JSP546/Erdos672.lean) · [Build](lean/BUILD.md) · [Axiom report](lean/axioms.txt) · [Additional checks](checks/README.md)
 
 On 16 December 2026 (UTC+8), Lean 4.34.1 checked `JSP546.erdos_672` for all lengths and exponents in the question. It depends only on `propext`, `Classical.choice` and `Quot.sound`. This second proof uses the formalized Beal spectral inequality in OpenAI/math and proves its own short-length results. It establishes the paper’s conclusion by a different route. The local compilation used cached dependencies. The [source package](lean/) pins the inputs for a separate build.
+
+We also [replayed the proof from an empty Lean kernel environment](checks/README.md#kernel-replay-from-an-empty-environment), checking 124,583 reachable declarations. The [finite-set formulation](checks/Answer.lean) gives the negative answer to the question as posed in Formal Conjectures. Both checks refer to [the original proof commit](https://github.com/dawncx0825/JSP-000546/tree/dd98d13275dcf6375532dc907b1ec586c449e864/lean).
 
 ## Authorship and review
 
