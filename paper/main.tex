@@ -1,0 +1,323 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\E}{Erd\H{o}s}
+\title{Perfect powers in products of consecutive terms\\of a primitive arithmetic progression}
+\author{dawncx0825\\[-1pt]\small With OpenAI Codex assistance}
+\date{15 December 2026 \quad Version 1}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a proof of the negative answer to \E{} Problem 672 using
+OpenAI's absolute spectral height inequality. We test a single rational
+point against the lines indexed by the terms of the progression. Each
+prime is assigned to a term of largest valuation. The repeated part lost
+by this assignment divides a factorial. At four small primes we leave
+the flag weight zero and retain the full scalar contribution. The resulting
+estimate treats every exponent at least three from length 35 onwards
+and squares from length 101 onwards. Earlier theorems cover the shorter
+progressions.
+\end{abstract}
+
+\section{Statement and reduction}
+
+\begin{theorem}\label{main}
+Let $a,d,k,y,\ell$ be positive integers with $\gcd(a,d)=1$,
+$k\ge4$ and $\ell\ge2$. Then
+\[
+                 \prod_{i=0}^{k-1}(a+id)\ne y^\ell .
+\]
+\end{theorem}
+
+This is the positive-integer question in \cite{problem}. Positivity matters,
+as $(-6)(-1)4\cdot9=6^3$. For earlier work see Bennett and Siksek
+\cite[Theorem 2]{BS} on very large prime exponents and Pratt
+\cite[Theorem 1.2]{Pratt} on small exponents at large lengths.
+Our analytic input is Theorem 2.1 of the recent preprint \cite{S},
+with its local calculations. We use that theorem as stated. Its proof is
+not independently verified here. The argument below works over $\Q$
+and uses only two layers.
+
+Suppose there is a solution. By \E{} and Selfridge \cite{ES} we may take
+$d\ge2$. By Gy\H{o}ry, Hajdu and Pint\'er \cite[Theorem 1.1]{GHP}
+we may take $k\ge35$. For $\ell=2$ we may take $k\ge101$ by
+Hirata-Kohno, Laishram, Shorey and Tijdeman \cite[Theorem 1]{HLST}.
+If $a=1$ in this last application, remove the factor 1 and use the same
+theorem with initial term $1+d$ and length $k-1$ between 34 and 99.
+
+Write
+\[
+ n=k-1,\qquad X_i=a+id,\qquad M=X_n,\qquad H=\log M,\qquad s=\sqrt n.
+\]
+All logarithms are natural. The greatest prime factor theorem of
+Shorey and Tijdeman \cite{ST}, also stated in \cite[\S2.1]{survey}, gives
+a prime $p>k$ in the product for $d\ge2$, $k\ge3$, apart from
+$(a,d,k)=(2,7,3)$. For clarity, when $d=2$ and $a\le k+1$ a prime
+$k<p<2k$ belongs to the progression by parity. For $d=2$ and $a\ge k+2$
+one may use Sylvester's progression theorem as stated in \cite{survey}.
+A prime dividing a term is coprime to $d$, so a prime $p>n$ divides
+at most one term and there has exponent at least $\ell$. Hence
+\begin{equation}\label{H}
+ H>\ell\log n\ge j\log n,\qquad
+ (j,c)=
+ \begin{cases}
+ (3,0.44)&\ell\ge3,\quad n\ge34,\\
+ (2,0.36)&\ell=2,\quad n\ge100.
+ \end{cases}
+\end{equation}
+
+\section{The mass available at the largest valuations}
+
+For each prime let $m_p=\max_{0\le i\le n}v_p(X_i)$, using ordinary
+integer exponents. Write
+\[
+ \Theta(n)=\sum_{7<p\le n}\log p,\qquad
+ \mathcal P=\{p>7:m_p\ge2\},\qquad
+ Z=(n-4)H-n\log n-\Theta(n).
+\]
+Put $f(m)=\sqrt{m^2-1}-m/2$ for $m\ge2$.
+
+\begin{lemma}\label{mass}
+We have
+\[
+ \sum_{p\in\mathcal P}m_p\log p\ge Z,\qquad
+ \sum_{p\in\mathcal P} f(m_p)\log p\ge c Z,\qquad Z>0.3nH.
+\]
+\end{lemma}
+\begin{proof}
+For each prime remove a position of largest valuation. For every $r\ge1$
+the remaining multiples of $p^r$ number at most $\lfloor n/p^r\rfloor$,
+since the original multiples, if any, occupy a single residue class modulo
+$p^r$ and the removed position is one of them. Thus
+\[
+ \sum_i v_p(X_i)-m_p\le v_p(n!),\qquad
+ \sum_p m_p\log p\ge\log\prod_i X_i-\log(n!)\ge n(H-\log n).
+\]
+The last inequality follows from $X_i\ge iM/n$ for $1\le i\le n$ and
+$X_0\ge1$. The primes $2,3,5,7$ cost at most $4H$. Among the rest,
+$m_p=1$ can only occur for $p\le n$, proving the first bound.
+For the second, $f(m)/m=\sqrt{1-1/m^2}-1/2$ increases and exceeds
+$0.36$ at $m=2$ and $0.44$ at $m=3$. In the case $j=3$, if $m_p=2$
+then $p\le n$ and $f(2)>0.44(2-1)$. Thus one deduction of $\log p$
+for each prime counted in $\Theta(n)$ suffices in both cases.
+
+The elementary bound $\Theta(n)\le n\log4<1.4n$ follows by induction
+for the product of all primes up to $n$. Those above $\lceil n/2\rceil$
+divide $\binom n{\lfloor n/2\rfloor}$, at most $2^n$ for even $n$
+and $2^{n-1}$ for odd $n$ by symmetry. Start at $n=1$.
+Now $Z/(nH)>1-4/n-1/j-1.4/(j\log n)>0.3$ in both ranges of
+\eqref{H}.
+\end{proof}
+
+\section{The spectral estimate}
+
+We detail the specialization of \cite[\S\S2--3]{S} because the sign of
+the scalar contribution at an unused prime affects the short lengths.
+Use the constant rational mark $P=[a:d]$ over $E=\Q$, with order two
+on $[1,T)$ and zero elsewhere, where
+\[
+ T=4s,\quad t=1/T,\quad R=2(1-t),\quad B=2\log T .
+\]
+Here $R$ and $B$ integrate the order against $dz/z^2$ and $dz/z$.
+Set $b=n/2$ and use the determinant-one real matrix
+\[
+ L=\begin{pmatrix}1/\sqrt b&0\\ \sqrt b&\sqrt b\end{pmatrix}.
+\]
+For a primitive integral row $v$ the height is $h(v)=\log\|vL\|_2$.
+Take the flags $\alpha_i=(-i,1)$, with complementary row $(1,0)$.
+Then
+\begin{equation}\label{metr}
+ h(P)\le H-\tfrac12\log b,\qquad h(\alpha_i)\le\log s.
+\end{equation}
+Indeed $(a+bd)^2+(bd)^2\le M^2$ and $b+(b-i)^2/b\le n$.
+
+For $p\in\mathcal P$ choose an index $i(p)$ attaining $m_p$, with flag
+$\alpha_{i(p)}$ and weight
+\[
+ w_p=\frac{\sqrt{m_p^2-1}}{2s}\log p .
+\]
+At all other primes take weight zero and any of these flags.
+The total flag mass $W$ is at least $\sqrt3 Z/(4s)$ by
+Lemma~\ref{mass}, hence exceeds both $R$ and $H/s$ by \eqref{H}.
+Each flag has mass at most $H/(2s)$ since the assigned prime powers
+divide one $X_i$. All the flags are distinct from $P$. Consequently
+each line has mass at most $(R+W)/2$, as required in \cite[Theorem 2.1]{S}.
+
+\subsection{Normalization and scalar contact}
+Define $F(x)=x\log x$ for $x>0$ and put
+\[
+ \begin{split}
+ C_p&=4\log p\sum_{r\ge1}(p^{-r}-t)_+,\qquad C=\sum_p C_p,\\
+ \HH(T)&=\log(T/(T-1))+\frac{\log T}{T-1},\qquad
+ \Gamma_0=\gamma+\log(2\pi),\\
+ D(T)&=F(2)+F(2t)-2F(1+t),\\
+ \A&=R\big(\HH(T)-\Gamma_0\big)-D(T).
+ \end{split}
+\]
+Here $\gamma$ is Euler's constant. In the notation of \cite{S}, $C_p$
+is $C_p^0$ and $\A=C_P+D_P$. The single interval gives the first
+term of $\A$. The reflection sign is negative for a rational mark, and
+the integral after inversion of both frequencies is
+$\int_t^1\int_t^1 (x+y)^{-1}\,dx\,dy=D(T)$.
+The spectral theorem gives, writing $D_p^0$ for the integrated pivot
+sum of \cite[\S2.1]{S} and $\alpha(p)$ for the chosen flag,
+\begin{equation}\label{spec}
+ \sum_p\big(D_p^0-C_p/2-w_ph(\alpha(p))\big)
+ \le R h(P)+\A/2 .
+\end{equation}
+We also use
+\begin{equation}\label{scalar}
+ C\le\A+BR .
+\end{equation}
+For completeness, as in \cite[\S3.2]{S}, use \eqref{spec} with identity
+metric, mark $[1:0]$, flags $(0,1)$ and total flag mass $R$. The
+two lines each have half the total mass. Reading just the negatively
+shifted column gives $D_p^0=C_p-w_p B/2$ by the scalar input
+calculation of \cite[\S2.2]{S}, proving \eqref{scalar}.
+
+For our original data, whenever $w_p=0$ we have $D_p^0=C_p$.
+Indeed the same primitive integral row is read at every frequency.
+An integral unimodular change of columns reduces it to the first
+coordinate without changing the unshifted lattice, so the same scalar
+calculation applies. In particular these primes contribute $+C_p/2$
+on the left in \eqref{spec}.
+
+\subsection{Local gain at a selected prime}
+Fix $p\in\mathcal P$ and abbreviate $m=m_p$, $w=w_p$, $i=i(p)$,
+$u=\log p$. In the flag basis the point is $[1:X_i/d]$, since
+$p\nmid d$. Its local coordinate $z_0=X_i/d$ has valuation $mu$
+in the logarithmic normalization. The first coefficient in
+\cite[\S2.3]{S} has valuation at least $(m-1)u$. To see this,
+write $z_0=p^m v$ with $v\in\mathbb Z_p^\times$. In the notation of
+that section choose the bracket $\langle p\rangle^m\langle v\rangle$.
+The rational coordinate lifts as itself. With $\xi=p-\langle p\rangle$
+and $\theta$ the evaluation, the coefficient is
+\[
+ \theta\left(\frac{p^mv-\langle p\rangle^m\langle v\rangle}{\xi}\right)
+ =m p^{m-1}v+p^m\theta\left(\frac{v-\langle v\rangle}{\xi}\right).
+\]
+The last evaluation is integral by the kernel description in
+\cite[\S2.1]{S}. This proves the stated bound.
+
+By the separation inequality of \cite[\S2.2]{S} and the isolated
+two-layer formula \cite[Lemma 2.4]{S},
+\[
+ D_p^0\ge\int_1^T\min\{zw,(m-1)u,2mu-zw\}\,\frac{dz}{z^2}.
+\]
+Separation is used only for the pivot sum. The entire contact deduction
+in \eqref{spec} remains. The breakpoints $z_\pm=(m\pm1)u/w$ satisfy
+$1<z_-<z_+<T$ since $m\ge2$ and $s\ge\sqrt{34}$.
+As $z_-z_+=4s^2$, integration gives
+\[
+ D_p^0\ge w\log(z_-z_+/T)+2w-2mu/T
+       =w\log s+ f(m)u/s .
+\]
+Using \eqref{metr} and summing in \eqref{spec} now yields
+\begin{align}
+ \frac{cZ}{s}
+ &\le R h(P)+\tfrac12(\A+C)-\sum_{p\in\{2,3,5,7\}}C_p \notag\\
+ &\le RH+ R\big(\log(4\sqrt2)+\HH(T)-\Gamma_0\big)
+                -D(T)-\sum_{p\in\{2,3,5,7\}}C_p .\label{net}
+\end{align}
+In the second line we used \eqref{scalar} and $T/\sqrt b=4\sqrt2$.
+
+\section{Closing the ranges}
+
+Since $T>23$, the following bounds suffice:
+\[
+ \Gamma_0>2.4,\quad\log(4\sqrt2)<1.74,\quad
+ \HH(T)<0.19,\quad D(T)>1.08,\quad
+ \sum_{p\in\{2,3,5,7\}}C_p>5.46 .
+\]
+The last three follow at $T=23$ by monotonicity, using the integral
+for $D$, the definition of $C_p$ and $\HH'(T)=-\log T/(T-1)^2$.
+As $R>44/23$, \eqref{net} implies
+\begin{equation}\label{upper}
+                  cZ/s<RH-7.3.
+\end{equation}
+
+Use the following upper bounds $\Theta(n)\le \lambda n$.
+The two short ranges follow by listing the primes from 11 through 42
+and through 119, respectively. In the first range it suffices to check
+$n=34,37,41$ and in the second $\Theta(119)<110$ suffices.
+The remaining ranges use Lemma~\ref{mass}'s binomial estimate.
+Define
+\[
+ G(s)=\left((j-1)cs-2j-\frac{j(4c-1/2)}s\right)2\log s
+                   -c\lambda s+7.3.
+\]
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$j$ & $n$ & $\lambda$ & $n_0$ & lower bound for $G(\sqrt{n_0})$\\
+\midrule
+3 & $34$--$42$ & $0.7$ & 34 & $0.15$\\
+3 & $\ge43$ & $1.4$ & 43 & $0.22$\\
+2 & $100$--$119$ & $1.1$ & 100 & $0.63$\\
+2 & $\ge120$ & $1.4$ & 120 & $0.68$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In each row $c(n-4)/s-R=cs-2-(4c-1/2)/s$ is positive at the
+left endpoint and increasing. Thus by \eqref{H}
+\[
+ cZ/s-RH+7.3\ \ge\ G(s).
+\]
+Moreover $G'(s)\ge 2(j-1)c\log s-4j/s-1.4c>0$: the omitted
+terms are $2(j-1)c$ and $2j(4c-1/2)(\log s-1)/s^2$, and the lower
+bound is positive already at $s=\sqrt{34}$ for $j=3$ and $s=10$
+for $j=2$. The table therefore contradicts \eqref{upper} in every
+case. This proves Theorem~\ref{main}.\hfill$\square$
+
+\paragraph{Numerical checks.}
+All displayed decimals denote rationals. For the table, enclose square
+roots between adjacent multiples of $10^{-8}$ by squaring. Reduce
+logarithms by powers of two to $1\le x\le2$ and put $v=(x-1)/(x+1)$.
+Then
+\[
+ 0\le \log x-2\sum_{i=0}^{19}\frac{v^{2i+1}}{2i+1}
+ \le\frac{2v^{41}}{41(1-v^2)}.
+\]
+For $\Gamma_0$ use $\gamma>\sum_{i=1}^{100}1/i-\log101$ and $\pi>3.14$.
+The accompanying \texttt{verify.py} checks the constants with rational
+arithmetic. The proof requires no search over progressions.
+
+\paragraph{Provenance.}
+This research was directed by the GitHub account dawncx0825 and developed
+with extensive use of OpenAI Codex, including mathematical derivation,
+internal cross-checks, computation and writing. The new argument proposed
+here is the simultaneous choice of arithmetic progression flags, maximal
+valuations and unused primes in the rational spectral estimate, together
+with the resulting uniform exclusion. We make no claim of independent
+human review or formal verification.
+
+\begin{thebibliography}{9}
+\bibitem{BS} M. A. Bennett and S. Siksek,
+\href{https://doi.org/10.4007/annals.2020.191.2.2}{A conjecture of \E, supersingular primes and short character sums},
+\emph{Ann. of Math.} 191 (2020), 355--392.
+\bibitem{problem} T. F. Bloom, \href{https://www.erdosproblems.com/672}{\E{} Problem 672}.
+\bibitem{ES} P. \E{} and J. L. Selfridge, The product of consecutive
+integers is never a power, \emph{Illinois J. Math.} 19 (1975), 292--301.
+\bibitem{GHP} K. Gy\H{o}ry, L. Hajdu and \'A. Pint\'er,
+\href{https://doi.org/10.1112/S0010437X09004114}{Perfect powers from products of consecutive terms in arithmetic progression},
+\emph{Compos. Math.} 145 (2009), 845--864.
+\bibitem{HLST} N. Hirata-Kohno, S. Laishram, T. N. Shorey and R. Tijdeman,
+\href{https://www.isid.ac.in/~shanta/PAPERS/Eulerextn.pdf}{An extension of a theorem of Euler}, Theorem 1.
+\bibitem{S} OpenAI, \href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026}{Absolute spectral height inequalities on the projective line},
+preprint, 14 December 2026, revision d8a83e95, \S\S2--3.
+\bibitem{Pratt} K. Pratt, \href{https://arxiv.org/abs/2611.33008v1}{Perfect powers with small exponents from products of terms in progression}, preprint, 2026.
+\bibitem{ST} T. N. Shorey and R. Tijdeman, On the greatest prime factor of an arithmetical progression,
+in \emph{A Tribute to Paul Erd\H{o}s}, Cambridge University Press, 1990, 385--389.
+\bibitem{survey} T. N. Shorey and R. Tijdeman,
+\href{https://www.math.leidenuniv.nl/~tijdeman/shoretij.pdf}{Prime factors of arithmetic progressions and binomial coefficients}, \S2.1.
+\end{thebibliography}
+\end{document}
