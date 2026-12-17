@@ -1,0 +1,2178 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=26mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{164C68}
+\usepackage[colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdfauthor={dawncx0825},pdftitle={A second proof of the negative answer to Erdos Problem 672}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\src}[1]{\href{https://github.com/dawncx0825/JSP-000546/blob/dd98d13275dcf6375532dc907b1ec586c449e864/lean/JSP546/#1.lean}{\texttt{\small #1}}}
+\newcommand{\Erdos}{Erd\H{o}s}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{JSP-000546}\quad / \quad Mathematical supplement}
+\fancyhead[R]{\small\Erdos{} Problem 672}
+\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\widowpenalty=8000 \clubpenalty=8000
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\color{ink}\small\textsc{JSP-000546 \quad / \quad Mathematical supplement \quad / \quad Draft of 17 December 2026}}\par
+\vspace{14pt}
+{\LARGE\bfseries A second proof of the negative answer to\\[4pt] \Erdos{} Problem 672}\par
+\vspace{10pt}
+{\large dawncx0825}\par
+{\small With assistance from OpenAI Codex}
+\end{center}
+\begin{abstract}
+We prove that the product of four or more consecutive terms of a primitive
+arithmetic progression of positive integers with positive common difference
+cannot be a perfect power. We assign each prime to a term of largest valuation.
+The assignment serves twice, first to bound the largest term by a spectral
+inequality, then to determine all coefficients modulo powers. For cubes, two
+apparently different short progressions lead to the same residue class on a
+genus-two curve. We give a descent on polynomials of degree at most two for
+that class. This paper presents the computer-assisted argument formalized in
+Lean, with explicit finite tests and links to their proofs.
+\end{abstract}
+
+\section{The problem and the partition of cases}
+\begin{theorem}\label{thm:main}
+Let \(a,d,k,\ell\) be positive integers with \(\gcd(a,d)=1\), \(k\ge4\)
+and \(\ell\ge2\). For every integer \(y\ge0\),
+\[
+ \prod_{i=0}^{k-1}(a+id)\ne y^\ell .
+\]
+\end{theorem}
+The product is positive. Replacing the exponent by any prime factor and
+raising \(y\) to the complementary factor reduces the proof to prime
+\(\ell\). Put \(n=k-1\), \(X_i=a+id\), \(M=X_n\), \(H=\log M\) and
+\(P=\prod_{i=0}^n X_i\). All logarithms are natural unless a base is shown.
+
+The first paper~\cite{v1} applies an absolute spectral height inequality
+and uses published length bounds to remove short progressions. Here we
+apply the spectral inequality in the Beal development~\cite{OAI} and
+derive the short cases directly, following~\cite{Lean}. The two arguments
+share spectral methods. No conclusion of the first paper is needed.
+The following table gives the lengths \(k\) left after each reduction.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Prime exponent & After Section~\ref{sec:long} & After Section~\ref{sec:weighted} & Remaining argument\\
+\midrule
+\(2\) & \(4\)--\(100\)& \(4\)--\(34\)& Section~\ref{sec:squares}\\
+\(3\) & \(4\)--\(34\)& \(4\)--\(14\)& Sections~\ref{sec:cubes}--\ref{sec:descent}\\
+\(5\) & \(4\)--\(34\)& \(4\)--\(11\)& Section~\ref{sec:high}\\
+\(7\) & \(4\)--\(34\)& \(4\)--\(10\)& Section~\ref{sec:high}\\
+\(\ge11\)& \(4\)--\(34\)& \(4\)--\(9\)& Section~\ref{sec:high}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Monospaced module names link to the fixed Lean sources. We use the cited
+spectral and Diophantine results as inputs. The finite calculations form
+part of the proof. We describe the tests so they can also be implemented
+without Lean.
+
+\subsection{A prime and its largest valuation}
+\begin{lemma}\label{lem:peak}
+For each prime \(p\mid P\) choose \(t=t_p\) maximizing \(m_p=v_p(X_t)\).
+Then
+\[
+ v_p(X_i)=v_p(|i-t|)\quad(i\ne t),\qquad
+ v_p(P)-m_p=v_p(t!(n-t)!)\le v_p(n!).
+\]
+In particular \(\sum_{p\mid P}m_p\log p\ge n(H-\log n)\).
+\end{lemma}
+\begin{proof}
+We have \(p\nmid d\). If \(v_p(|i-t|)>m_p\), the \(p^{m_p+1}\)
+consecutive indices beginning at zero include an index where \(X_i\)
+vanishes modulo \(p^{m_p+1}\), contradicting maximality. For a smaller
+gap valuation use \(X_i-X_t=(i-t)d\), and for equality use maximality
+again. The factorial identity follows by multiplication. Finally
+\(X_i\ge iM/n\) for \(1\le i\le n\), so \(P\ge n!(M/n)^n\).
+\end{proof}
+If \(P\) is an \(\ell\)-th power, write \(X_i=c_i x_i^\ell\) with
+\(c_i\) positive and \(\ell\)-th-power-free. For \(p>n\) the prime divides
+at most one term and drops out of every coefficient. For \(p\le n\) choose
+\(t_p\in\{0,\ldots,n+1\}\), using \(n+1\) for an absent prime. Set
+\begin{equation}\label{eq:peak}
+v_p(c_i)=
+\begin{cases}
+0&t_p=n+1,\\
+[-v_p(t_p!(n-t_p)!)]_\ell&i=t_p,\\
+[v_p(|i-t_p|)]_\ell&\text{otherwise}.
+\end{cases}
+\end{equation}
+Here brackets mean least nonnegative residue. Thus at most \(k+1\)
+choices per small prime suffice, even when maxima tie. Some choices need
+not be realizable. See \src{PeakCoeffs}.
+
+\section{Long progressions and a height bound}\label{sec:long}
+
+Throughout this section let \(a,d\) be positive coprime integers,
+\(n=k-1\), \(X_i=a+id\), \(P=\prod_{i=0}^n X_i\), \(M=X_n\) and
+\(H=\log M\). All logarithms are natural. We use
+\(m_p=\max_{0\le i\le n}v_p(X_i)\) and write \(i(p)=t_p\) for the chosen index when \(p\mid P\).
+We shall prove the following proposition and then give a version for
+smaller \(n\) at large height.
+
+\begin{proposition}\label{prop:long}
+The equation \(P=y^\ell\) has no solution in positive integers \(y\)
+if \(\ell\ge3\) and \(n\ge34\), or if \(\ell=2\) and \(n\ge100\).
+\end{proposition}
+
+\subsection{Forcing a large prime}
+
+Lemma~\ref{lem:peak} gives the estimates
+\begin{equation}\label{eq:long-peaks}
+ v_p(P)\le m_p+v_p(n!),\qquad
+ \sum_p m_p\log p\ge n(H-\log n),\qquad m_p\log p\le H .
+\end{equation}
+Indeed, the factors other than the selected one contribute at most the
+valuation of \(i(p)!(n-i(p))!\), and
+\(P\ge n!(M/n)^n\) follows from \(X_i\ge iM/n\) for \(i\ge1\).
+If \(P=y^\ell\), every prime \(p>n\) dividing \(P\) consequently
+satisfies \(M\ge p^{m_p}\ge p^\ell\).
+
+\begin{lemma}\label{lem:long-start}
+Under the hypotheses on \(\ell,n\) in Proposition~\ref{prop:long},
+\(P=y^\ell\) implies \(M^2>n^3\).
+\end{lemma}
+\begin{proof}
+First suppose \(\ell\ge3\). By Bertrand's postulate there is a prime
+\(n/2<p\le n\). If \(p\mid d\), then \(M>nd\ge p^2\).
+Otherwise the progression meets zero modulo \(p\). Since
+\(v_p(n!)=1\), \eqref{eq:long-peaks} gives \(m_p\ge\ell-1\ge2\).
+Thus \(M\ge p^2>n^2/4\), which suffices since \(n>16\)
+(\src{Bertrand}).
+
+Now let \(\ell=2\), \(n\ge100\), and suppose \(M^2\le n^3\).
+Put \(h=\lfloor n/2\rfloor\), \(t=\lfloor\sqrt M\rfloor\) and
+\(L(t)=\operatorname{lcm}(1,\ldots,t)\). We claim
+\begin{equation}\label{eq:long-square}
+ y h!\mid n!L(t),\qquad
+ S^2 P\le n!\, n\, 2^{n+4t}
+ \quad\text{if } S\mid h!,\ S>0,\ \gcd(S,y)=1.
+\end{equation}
+For the divisibility, \(2v_p(y)\le m_p+v_p(n!)\) and
+\(2v_p(h!)\le v_p(n!)\). Add these and use
+\(\lfloor m_p/2\rfloor\le v_p(L(t))\), since \(p^{m_p}\le M\).
+Write \(n!=(h!)^2D\), where \(D\) is \(\binom{2h}{h}\) or
+\(n\binom{2h}{h}\), so \(D\le n2^n\). Both \(y\) and \(S\) divide
+\(h!D L(t)\), hence so does their product. Squaring gives the asserted
+bound using \(L(t)\le4^t\).
+
+For completeness, the last estimate follows by induction from
+\[
+ L(t)\mid L(\lceil t/2\rceil)\binom{t}{\lfloor t/2\rfloor}
+ \qquad(t\ge2).
+\]
+Each prime power in \((\lceil t/2\rceil,t]\) contributes one to the
+valuation of the binomial coefficient by the factorial formula.
+The coefficient is at most \(2^{t-1}\), by Pascal's rule and the row
+sum for \(t-1\). This proves the induction, including odd \(t\).
+See \src{SquareDivisibility}, \src{LcmBound} and \src{SquareProgression}.
+
+We shall use the following three bounds for \(n\,2^{n+4t}\).
+\[
+\begin{array}{c|c|c|c}
+\text{condition} & \text{bound on }t & (b,v) & \text{strict upper bound}\\ \hline
+ M<5n &40t\le9n &(4,20)&4^n\\
+ M<6n &4t\le n &(5,21)&5^n\\
+ M^2\le n^3 &3t\le n &(6,25)&6^n
+\end{array}
+\]
+The second column follows
+by squaring or taking fourth powers and using \(n\ge100\).
+We have \(n^{10}<2^n\) by induction from \(100\), since
+\((101/100)^{10}<2\). Thus the tenth power of \(n\,2^{n+4t}\)
+is less than \(2^{11n+40t}\le 2^{vn}\le b^{10n}\)
+(\src{SquareNumeric}). Taking \(S=1\) in \eqref{eq:long-square} and
+using \(P\ge n!(M/n)^n\) rules out, in order, \(M\ge6n\),
+\(5n\le M<6n\), and \(4n\le M<5n\).
+
+It remains that \(M<4n\), so \(d\le3\). For \(d=3\) take
+\(S=3^{\lfloor n/6\rfloor}\). This divides \(h!\) and is coprime to
+\(y\), since \(3\nmid a\). But
+\[
+ S^2P\ge n!\,3^{n+2\lfloor n/6\rfloor}\ge n!\,4^n
+\]
+by \(4^{10}\le3^{13}\) and \(20\lfloor n/6\rfloor\ge3n\), a
+contradiction. For \(d=2\) all terms are odd and \(a=M-2n<M/2\).
+A prime in \((M/2,M]\) is odd and occurs as a term with total
+valuation one. The same argument for \(d=1\) applies when \(a\le n+1\),
+since then \(a\le\lfloor M/2\rfloor+1\). Otherwise \(a>n\) and
+\[
+ P\ge n(n+1)\cdots(2n)=n!\,n\binom{2n}{n}>n!\,4^n .
+\]
+The last inequality holds at \(n=4\) and the ratio
+\(n\binom{2n}{n}/4^n\) increases. This contradicts
+\eqref{eq:long-square} and finishes the square case
+(\src{Consecutive}, \src{SquareProgression}).
+\end{proof}
+
+\begin{lemma}\label{lem:long-double}
+In the same ranges, \(P=y^\ell\) implies \(H\ge\ell\log(2n)\).
+\end{lemma}
+\begin{proof}
+Write \(\pi(x)\) for the number of primes up to \(x\). We use
+\[
+ \pi(n)\le n/3,\quad \pi(2n)<2n/3\quad(n\ge34),
+ \qquad \pi(2n)<n/2\quad(n\ge100).
+\]
+For a short verification let \(C(r)\) count \(0\le i<r\) coprime to
+\(210\). We have \(C(210)=48\) and \(4C(r)\le r+2\) for \(0\le r<210\),
+by starting with \(C(0)=0\) and adding one at each step from \(r\) to
+\(r+1\) with \(\gcd(r,210)=1\). Periodicity extends the inequality to
+all \(r\). Thus \(\pi(x)\le4+C(x+1)\) for integer \(x\), which gives
+\(\pi(x)<x/3\) for \(x\ge68\). Direct counting gives \(3\pi(x)\le x\)
+for \(34\le x<68\) and \(\pi(209)=46\). For \(x\ge210\) use
+\(\pi(x)\le46+C(x+1-210)<x/4\), which proves the remaining estimate
+(\src{PiBound}, \src{Bertrand}).
+
+By \eqref{eq:long-peaks} the number of distinct primes in \(P\)
+is at least \(n(1-\log n/H)>n/3\) by Lemma~\ref{lem:long-start}.
+Hence a prime \(p>n\) divides \(P\), giving \(H\ge\ell\log n\).
+Apply the count again. There are now at least \(n(1-1/\ell)\)
+primes, more than \(\pi(2n)\) in either range. A divisor \(p>2n\)
+gives the claim (\src{Double}).
+\end{proof}
+
+\subsection{A rational form of the spectral inequality}
+
+The following is the specialization of the spectral inequality
+in~\cite{OAI} used below. Its Lean name is
+\texttt{OAI.NumberTheory.Beal.\allowbreak Spectral.inequality}. No power hypothesis is needed in this subsection.
+Call a prime \emph{active} if \(m_p\ge2\), and denote the finite set of
+these primes by \(\mathcal P\). For \(T>1\) write
+\[
+ R=2(1-1/T),\qquad
+ \mathcal H(T)=\frac{T\log T}{T-1}-\log(T-1),\qquad
+ \Gamma_0=\gamma+\log(2\pi),
+\]
+where \(\gamma\) is Euler's constant. For each \(p\in\mathcal P\) choose
+\(w_p\ge0\), and put \(c_p=m_p\log p\), \(d_p=(m_p-1)\log p\) and
+\begin{equation}\label{eq:long-psi}
+ \psi_p=\int_1^T
+ \min\left\{w_p,\frac{2c_p}{v}-w_p,\frac{d_p}{v}\right\}
+ \frac{dv}{v}.
+\end{equation}
+
+\begin{lemma}\label{lem:long-spectral}
+Let \(A\) be a nonsingular rational two by two matrix with first row
+\((a,d)\). Set \(C=A^{\mathsf t}A\), \(E=\sqrt{\det C}\) and
+\[
+ \alpha_i=(-i,1),\quad
+ V_i=\frac{\alpha_i\operatorname{adj}(C)\alpha_i^{\mathsf t}}{E},
+ \qquad \sigma_i=\tfrac12\log V_i .
+\]
+If
+\[
+ W=\sum_{p\in\mathcal P} w_p>R+2\max_{0\le i\le n} W_i,\qquad
+ W_i=\sum_{\substack{p\in\mathcal P\\ i(p)=i}}w_p ,
+\]
+then
+\begin{equation}\label{eq:long-spec}
+ \sum_{p\in\mathcal P}(\psi_p-w_p\sigma_{i(p)})
+ \le R\left(\tfrac12\log E+\log T+\mathcal H(T)-\Gamma_0\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take a totally complex Galois number field over \(\Q\), for example
+\(\Q(\sqrt{-1})\). Let \(N\) run through positive multiples of a common
+denominator of \(A\). The integral point is \(x=N(a,d)\), and the matrix
+of rows is \(NA\) followed by two zero rows. Every Galois conjugate of
+\(x\) occupies the same first row. Use the band \([1,T)\), with width
+\(R/2\) and logarithmic length \(\log T\). The normalized finite place
+weights above each rational prime sum to one. We make identical choices
+at all places above that prime.
+
+Here are the local checks (\src{Fits}). A flag consists of two rows
+\(\alpha,\beta\) of determinant one and three parameters \(w,c,d'\).
+Its pivot is \(\det(x,\beta)\) and its slope is
+\(z=\det(\alpha,x)/\det(x,\beta)\), with determinants of rows.
+Above \(p\in\mathcal P\) use \(\alpha=\alpha_{i(p)}\), \(\beta=(-1,0)\)
+and \(w_p,c_p,d_p\). The pivot is \(Nd\ne0\) and the slope is
+\(-X_{i(p)}/d\), of valuation \(m_p\) since \(p\nmid d\).
+
+More explicitly the local condition requires
+\(\lvert z\rvert_p\le e^{-c}\) and
+\(\lvert Dz\rvert_p\le e^{-d'}\) for every approximate derivation in
+the spectral theorem. Such maps from the algebraic closure of
+\(\Q_p\) to its completion satisfy
+\[
+ \begin{aligned}
+ |D(u+v)-Du-Dv|_p&\le\max(|u|_p,|v|_p),\\
+ |D(uv)-uDv-vDu|_p&\le |u|_p|v|_p .
+ \end{aligned}
+\]
+The product rule at \(1\) gives \(|D1|_p\le1\). The addition rule
+then bounds \(D\) on integers by one, including negative integers
+by applying it to a sum equal to zero. Applying the product rule to
+\(qv\) for \(q\in\Q\) with \(qv\in\Z\) and \(p\nmid v\), \(v\in\Z\),
+gives \(|Dq|_p\le1\). Induction on \(m\ge1\) with the product rule gives
+\(|D(p^m)|_p\le p^{1-m}\), hence
+\(|D(p^mq)|_p\le p^{1-m}\) for every such \(q\). This proves the
+required bounds. At other primes use all three parameters zero and
+the identity basis if \(p\nmid a\), or the rows \((0,1),(-1,0)\)
+if \(p\mid a\). Their slopes \(d/a\) or \(-a/d\) are \(p\)-integral
+and their pivots are nonzero.
+
+Stability asks for a uniform lower bound strictly above \(R/2\)
+for the signed half-sum of weights against each nonzero vector \(z'\)
+over the field. A weight receives a minus sign precisely when
+\(\det(\alpha,z')=0\). Since the lines generated by distinct
+\(\alpha_i\) are distinct even over this field, the signed half-sum
+is at least \(W/2-\max_i W_i>R/2\) (\src{Stable}, \src{Transfer}).
+Only finitely many flags have nonzero parameters.
+
+At every complex embedding the metric is
+\(\Xi_N=I+N^2 C\). The finite-place correction at \(p\) is
+\(-\log\max(|Na|_p,|Nd|_p)=v_p(N)\log p\), summing to \(\log N\).
+With
+\[
+ S_i(B)=\tfrac14\log\det B+
+          \tfrac12\log(\alpha_i B^{-1}\alpha_i^{\mathsf t})
+\]
+for positive definite \(B\), the bound in \cite{OAI} therefore reads
+\begin{multline*}
+ \sum_{p\in\mathcal P}\bigl(\psi_p-w_p S_{i(p)}(\Xi_N)\bigr)+R\log N\\
+ \le \frac R2\left(\tfrac12\log\det\Xi_N+
+             2\log T+2\mathcal H(T)-2\Gamma_0\right).
+\end{multline*}
+Indeed the band correction called \(\theta\) in that theorem equals
+\((\mathcal H(T)-\Gamma_0)/2\). Now \(S_i\) is invariant under positive
+scalar multiplication, and \(\Xi_N/N^2\to C\). Thus
+\(S_i(\Xi_N)\to S_i(C)=\sigma_i\) and
+\(\tfrac12\log\det\Xi_N-2\log N\to\log E\).
+Subtract \(R\log N\) before passing to the limit in the finite sum.
+This gives \eqref{eq:long-spec}. The two matrices used in this proof
+and its weighted variant are treated in \src{Xi}, \src{Padding},
+\src{SpectralLimit} and \src{SharpXi}.
+\end{proof}
+
+\begin{lemma}\label{lem:long-integral}
+For \(m=m_p\ge2\), \(u=\log p\), and a real number \(\sigma\), choose
+\[
+ w=w_p=e^{-\sigma/2}\sqrt{m^2-1}\,u/\sqrt T .
+\]
+Then \(\psi_p-w\sigma\ge2w-2mu/T\).
+\end{lemma}
+\begin{proof}
+The minimum in \eqref{eq:long-psi} equals \(w\) up to
+\(v_1=(m-1)u/w\), then \((m-1)u/v\) up to \(v_2=(m+1)u/w\), then
+\(2mu/v-w\). Extend the interval of integration, if necessary, to
+\([L,U]\) with \(L=\min(1,v_1)\), \(U=\max(T,v_2)\).
+Direct integration gives
+\[
+ w\log\frac{v_1v_2}{LU}+2w-\frac{2mu}{U}.
+\]
+The integrals added on the left and right are at most
+\(w\log(1/L)\) and \(2mu(1/T-1/U)-w\log(U/T)\), respectively,
+by the definition of the minimum. Subtraction gives the desired
+bound since \(v_1v_2=Te^\sigma\). Equality holds if both breakpoints
+are in \([1,T]\). The Lean proofs use the cyclic gain estimate of
+\cite{OAI} after the substitution \(v=Tz\)
+(\src{Integral}, \src{SharpProof}).
+\end{proof}
+
+\subsection{The comparison at length \(n+1\)}
+
+For the rest of this section suppose \(P=y^\ell\), \(\ell\ge2\),
+and \(n\ge19\). Put
+\[
+ s=\sqrt n,\quad b=n/2,\quad T=4s,\quad
+ w_p=\frac{\sqrt{m_p^2-1}\log p}{2s}\quad(p\in\mathcal P).
+\]
+Thus \(R=2-1/(2s)\). We retain the notation \(W,W_i\) from
+Lemma~\ref{lem:long-spectral}. Use the matrix
+\[
+ A=\begin{pmatrix}a&d\\-a-2bd&a/b+d\end{pmatrix}.
+\]
+Its second row was chosen so that direct multiplication gives
+\[
+ C=E\begin{pmatrix}2b&-1\\-1&1/b\end{pmatrix},\qquad
+ E=\frac{(a+bd)^2+(bd)^2}{b}\le\frac{M^2}{b},\qquad
+ V_i=b+\frac{(i-b)^2}{b}.
+\]
+Write \(G=\sum_{p\in\mathcal P}(\psi_p-w_p\sigma_{i(p)})\).
+Whenever \(W>R+2\max_i W_i\), \eqref{eq:long-spec} gives
+\begin{equation}\label{eq:long-upper}
+ \frac{G}{R}\le H+\tfrac52\log2+\mathcal H(4s)-\Gamma_0
+ <\begin{cases}H-0.47& (n\ge34),\\ H& (19\le n<34).\end{cases}
+\end{equation}
+Here are elementary checks on the constants (\src{Arch}, \src{LargeScalar}).
+We use \(0.69314<\log2<0.69315\) and \(1.09861<\log3<1.09862\).
+For example these follow by summing the first ten terms of
+\(2\sum_{h\ge0}z^{2h+1}/(2h+1)\), with \(z=(x-1)/(x+1)\) for
+\(x=2,3\), and bounding the tail by \(2z^{21}/(21(1-z^2))\).
+Then
+\begin{align*}
+ \gamma&>\sum_{i=1}^{63}1/i-\log64>4.728-6\log2>0.569,\\
+ \log(2\pi)&>\log6+1-6/6.28>1.835 .
+\end{align*}
+Also \(\mathcal H(q)\le(1+\log q)/(q-1)\).
+Using \(\log q\le\log24+q/24-1\) and \(\log24<3.18\) shows that
+\(\mathcal H(q)<0.19\) for \(q\ge23\) and \(<0.30\) for \(q\ge17\).
+These bounds imply \eqref{eq:long-upper}.
+
+For the lower estimate define
+\begin{align*}
+ \vartheta(n)&=\sum_{p\le n}\log p,&
+ B_0&=n(H-\log n)-\vartheta(n),\\
+ A_i&=\sum_{\substack{p\in\mathcal P\\i(p)=i}}m_p\log p,&
+ B&=\sum_{i=0}^n A_i .
+\end{align*}
+We have \(\vartheta(n)\le n\log4\le1.4n\) by the bound for \(L(n)\).
+Only primes up to \(n\) can have \(m_p=1\), so \(B\ge B_0\)
+by \eqref{eq:long-peaks}. Since the selected prime powers at index
+\(i\) have product dividing \(X_i\), we have \(A_i\le H\). Hence
+\begin{equation}\label{eq:long-stable}
+ W_i\le H/(2s),\qquad W\ge0.433 B/s
+\end{equation}
+by \(\sqrt{m^2-1}\ge0.866m\) for \(m\ge2\) (\src{Active}).
+
+Let \(f(m)=\sqrt{m^2-1}-m/2\). For either choice
+\[
+ (j,c)=(3,0.44)\ \text{if }\ell\ge3,\qquad
+ (j,c)=(2,0.366)\ \text{if }\ell\ge2,
+\]
+we have
+\begin{equation}\label{eq:long-score}
+ \sum_{p\in\mathcal P} f(m_p)\log p\ge cB_0 .
+\end{equation}
+Indeed \(f(m)/m\) is increasing for \(m\ge2\) and exceeds \(c\)
+at \(m=j\). For \(j=3\) any prime with \(m_p=2\) satisfies
+\(p\le n\) and \(f(2)>0.44(2-1)\). Thus relative to the full sum
+of \(c\,m_p\log p\), the loss from primes with \(1\le m_p<j\)
+is at most \(c\vartheta(n)\) in total (\src{BridgeMass}).
+
+The dependence of the fee on position gives a further contribution.
+Put \(u_i=(i/n)(1-i/n)\). Lemma~\ref{lem:long-integral} with
+\(\sigma=\log s\) gives
+\[
+ \psi_p-w_p\log s\ge f(m_p)\log p/s,\qquad
+ \log s-\sigma_i=-\tfrac12\log(1-2u_i)\ge u_i .
+\]
+The second estimate uses \(V_i=n(1-2u_i)\).
+Since \(0\le u_i\le1/4\), we may bound the loss from each deficit
+\(H-A_i\) by a quarter of that deficit, obtaining
+\begin{equation}\label{eq:long-savings}
+ \sum_{i=0}^n u_iA_i
+ \ge H\sum_{i=0}^n u_i-\tfrac14\sum_{i=0}^n(H-A_i)
+ = H\frac{n^2-1}{6n}-\frac{(n+1)H-B}{4}.
+\end{equation}
+Combining these estimates (\src{Savings}, \src{Gain}) gives
+\begin{align}
+ sG&\ge cB_0+0.433\sum_i u_iA_i \notag\\
+ &\ge(c+0.433/4)B_0
+ -0.433nH\left(\frac1{12}+\frac1{4n}+\frac1{6n^2}\right).
+ \label{eq:long-lower}
+\end{align}
+
+\subsection{Closing the long ranges}
+
+\begin{proof}[Proof of Proposition~\ref{prop:long}]
+Choose \(j=3\) for \(\ell\ge3\) and \(j=2\) for squares.
+Lemma~\ref{lem:long-double} gives \(H\ge j\log(2n)>8\).
+In particular \(B_0\ge n(H/2-1.4)>0.3nH\). By
+\eqref{eq:long-stable}, using \(s\ge5\),
+\[
+ W-2\max_i W_i\ge(0.433\cdot0.3s-1/s)H>2>R.
+\]
+So \eqref{eq:long-upper} gives \(G<R(H-0.47)\).
+To compare with \eqref{eq:long-lower}, take
+\[
+ (\alpha,U)=
+ \begin{cases}
+ (0.548,0.508)& j=3,\\
+ (0.474,0.436)& j=2.
+ \end{cases}
+\]
+In both ranges \(\alpha\le c+0.433/4\) and
+\(0.433(1/12+1/(4n)+1/(6n^2))\le\alpha-U\), by substitution at
+the smallest allowed \(n\). Therefore
+\[
+ R(H-0.47)>G\ge UsH-\frac{\alpha}{s}(n\log n+\vartheta(n)).
+\]
+If \(\vartheta(n)\le\lambda n\), then, since \(Us>2>R\) and
+\(H\ge j\log(2n)\), it follows that
+\begin{equation}\label{eq:long-impossible}\begin{aligned}
+ F(s)&=V(s)\log(2n)+\alpha s(\log2-\lambda)+0.47R<0,\\
+ V(s)&=(jU-\alpha)s-2j+\frac{j}{2s}.
+\end{aligned}
+\end{equation}
+
+For clarity we give the rational comparisons used to rule this out
+(\src{BridgeFinal}). In addition to \(\lambda=1.4\) we use \(0.82\)
+on \(34\le n\le39\) and \(0.95\) on \(100\le n\le124\).
+To verify the two local bounds, write \(P_b'=\prod_{p\le b}p\).
+The following small integer tests give \((P_b')^{10}\le2^e\)
+and \(0.694e\le10\lambda a'\) on each indicated interval \([a',b]\).
+\[
+\begin{array}{c|rrrrrr}
+ a' &34&37&100&107&109&113\\
+ b  &36&39&106&108&112&124\\
+ e  &380&430&1350&1410&1480&1545
+\end{array}
+\]
+They suffice since \(\log 2<0.694\).
+
+In the next table \(r\le s\) and \(z\) satisfies
+\(V(r)\log(2n)\ge V(r)z\). In the first row \(V(r)<0\) and
+\(2n\le2^7\), while in the other rows \(V(r)>0\) and respectively
+\(2n\ge2^6,\,2\cdot3^4,\,3^5\). Define
+\[
+ D=jU-\alpha-\frac{j}{2r^2},\qquad
+ F_0=V(r)z+\alpha r(0.69-\lambda)+0.47(2-1/(2r)).
+\]
+Direct rational substitution gives the strict lower bounds in the last
+two columns and \(D>0\) throughout.
+\[
+\begin{array}{c|c|c|r|r|r|r}
+ j& n&\lambda&r&z& F_0>&4D+\alpha(0.69-\lambda)>\\ \hline
+ 3&34\text{--}39&0.82&5.83&5&0.221&3.65\\
+ 3&\ge40&1.4&6.32&4&0.066&3.36\\
+ 2&100\text{--}124&0.95&10&5&0.084&1.42\\
+ 2&\ge125&1.4&11.18&5.45&0.094&1.22
+\end{array}
+\]
+By convexity of \(1/s\), \(V(s)\ge V(r)+D(s-r)\).
+Using \(\log(2n)>4\) and \(R\ge2-1/(2r)\) now gives
+\[
+ F(s)\ge F_0+\bigl(4D+\alpha(0.69-\lambda)\bigr)(s-r)>0 .
+\]
+This contradicts \eqref{eq:long-impossible} in all four rows.
+The formal conclusion is in \src{Long} and \src{Large}.
+\end{proof}
+
+\subsection{A second estimate for bounded lengths}
+
+\begin{corollary}\label{cor:long-height}
+If \(P=y^\ell\) for some \(\ell\ge2\), then
+\[
+ H<\begin{cases}
+ 190 & n=19,\\
+ 100 & 20\le n\le33,\\
+ 24 & 34\le n\le99 .
+ \end{cases}
+\]
+\end{corollary}
+\begin{proof}
+Suppose one of these bounds fails. Since \(19\le n\le99\) and
+\(H\ge24\), we have \(\log n+1.4\le H/2\), whence
+\(B\ge B_0\ge nH/2\). By \eqref{eq:long-stable},
+\[
+ W-2\max_i W_i\ge(0.433s/2-1/s)H>2 .
+\]
+Thus \eqref{eq:long-upper} gives \(G<RH\). We use \(c=0.366\)
+and improve \eqref{eq:long-lower} by taking the tangent at \(u=1/6\),
+\[
+ -\tfrac12\log(1-2u)\ge
+ \tfrac32 u+\tfrac12\log(3/2)-\tfrac14
+ \ge 1.5u-0.048 .
+\]
+First use the nonnegativity of \(\log s-\sigma_i\) to replace
+\(sw_p\) multiplying that difference by \(0.433 m_p\log p\).
+Only then use the tangent, which can be negative. With
+\eqref{eq:long-score} and \eqref{eq:long-savings} this gives
+\begin{align*}
+ sG&\ge0.366B_0+0.6495\sum_i u_i A_i-0.020784B\\
+ &\ge0.507591B_0-0.6495H\left(\frac n{12}+\frac14+\frac1{6n}\right),
+\end{align*}
+since \(0.6495/4-0.020784>0\).
+
+Here are details of the last numerical step (\src{LargeScalar},
+\src{LargeGain}). Put
+\[
+ K(n)=0.507591n-0.6495\left(\frac n{12}+\frac14+\frac1{6n}\right).
+\]
+The tangent \(\log n\le2+n/20\) follows from
+\(\log(n/20)\le n/20-1\) and \(\log20<3\), the latter by
+\(2\log20\le4\log2+3\log3+400/432-1\).
+Thus to obtain \(sG\ge(2s-0.5)H=sRH\), it suffices to check
+\begin{equation}\label{eq:long-tangent}
+ (K(n)-2\sqrt n+0.5)H\ge0.507591 n(3.4+n/20).
+\end{equation}
+At \(n=19\) use \(\sqrt{19}<4.359\). The coefficient of \(H\)
+is positive and at \(H=190\) the difference exceeds \(1.70\).
+For \(n\ge20\) we have \(K(n)\ge0.445n\) by dividing by \(n\)
+and checking \(n=20\). Use the bounds \(2\sqrt n\le \mu n+\nu\)
+from the following table, valid since \(\nu\ge1/\mu\).
+Here \(H_*\) is a lower bound for \(H\).
+\[
+\begin{array}{c|c|c|c|c}
+\text{interval}&H_*&\mu&\nu&\text{endpoint lower bounds}\\\hline
+ {[20,99]}&100&0.224&4.465&0.83,\ 1371\\
+ {[34,99]}&24&0.172&5.82&7.07,\ 101
+\end{array}
+\]
+The last column bounds from below the values of
+\[
+ ((0.445-\mu)n-\nu+0.5)H_*-0.507591 n(3.4+n/20).
+\]
+This is a concave quadratic, so positivity at the endpoints suffices.
+The coefficient of \(H_*\) is positive on each interval, so increasing
+\(H_*\) to \(H\) preserves the inequality. This proves
+\eqref{eq:long-tangent}, contradicting \(G<RH\).
+\end{proof}
+
+\section{Weighted bounds on a suffix}\label{sec:weighted}
+A short suffix allows the cost of each small prime to be estimated at
+each possible peak. We temporarily use \(L\) for the original final
+index and \(n\) for the final index in the suffix. The weights \(c_i\)
+below are real numbers, local to this section.
+
+Let the original progression be \(a_0,a_0+d,\ldots,a_0+Ld\), where
+\(a_0,d\) are positive integers, \(\gcd(a_0,d)=1\) and \(L\le N\).
+Take the suffix of length \(n+1\) starting at \(a=a_0+(L-n)d\), where
+\(n\le L\). Write \(X_i=a+id\) for \(0\le i\le n\), and set \(M=X_n\),
+\(H=\log M\), \(x=a/M\) and \(s=\sqrt n\).
+
+Suppose the original product is an \(\ell\)-th power. For squares take
+\(j=2\) and \(n\ge34\). For \(\ell\ge3\) take \(j=3\) and \(n\ge9\).
+If a prime \(p>N\) divides a suffix term, then \(p\nmid d\) by
+coprimality. If it divided two distinct terms of the original progression,
+it would divide a positive index difference at most \(L\le N\). Thus the
+suffix term carries the entire positive valuation of the product at \(p\),
+which is a multiple of \(\ell\). In particular its valuation is at least
+\(j\). This is the only power condition used below. See
+\src{SharpSuffix} and
+\src{OddHeight}.
+
+\subsection{The local and global estimates}
+
+As in the spectral comparison for long progressions, the spectral input is
+given by Lemma~\ref{lem:long-spectral}. For this
+variant put \(b=n/4\). Take the two rows
+\[
+ (a,d), \qquad (-2a-5bd,a/b+2d)
+\]
+scaled by a common multiple of \(4n\) tending to infinity, with two zero
+dummy rows. Their unscaled Gram matrix is
+\[
+ E\begin{pmatrix}5b&-2\\ -2&1/b\end{pmatrix},
+ \qquad E=((a+2bd)^2+(bd)^2)/b.
+\]
+The nonzero flags use the basis \((-i,1),(-1,0)\). The
+limiting fee for this flag is
+\[
+ \sigma_i=\tfrac12\log V_i,\qquad V_i=b+(i-2b)^2/b.
+\]
+Since \(V_i\ge n/4>1\), the fee is positive. The integral padding and the limit of the spectral inequality are proved
+in \src{SharpXi}.
+
+Let \(p\) be a prime in the suffix, \(m=\max_i v_p(X_i)\) and \(t\) any
+index attaining it. The prime is active precisely when \(m\ge2\). Take the
+band \([1,3s)\) and put
+\[
+ c_i=\tfrac13 e^{-\sigma_i/2}\sqrt{3s},\qquad
+ w_p=c_t\sqrt{m^2-1}\log p/s
+\]
+for active primes. The cost parameters are \(m\log p,(m-1)\log p\).
+In particular \(9c_i^4 V_i=n\), and \(1/2\le c_i\le1\). Lemma~\ref{lem:long-integral} with \(T=3s\) gives
+\[
+ s(\psi_p-w_p\sigma_t)\ge2s w_p-\tfrac23 m\log p.
+\]
+
+Choose integers \(W_i\ge0\), put \(z_i=W_i/1000\), and require
+\[
+ z_i+2/3\le\begin{cases}
+ \sqrt3 c_i &j=2,\\
+ (2\sqrt8/3)c_i &j=3.
+ \end{cases}
+\]
+Taking fourth powers gives an integer test. For active primes write \(r=m\) except when
+\(j=3,m=2\), when we put \(r=1\). Then
+\[
+ z_t r\log p\le 2s w_p-\tfrac23 m\log p.
+\]
+The exceptional case follows from
+\((2\sqrt3-2\sqrt8/3)c_t\ge2/3\). Also \(z_t\le2\), so for \(j=3\)
+we have \((4/3)z_t r\log p\le 2s w_p\).
+
+For each \(p\le N\) require the integer upper bound
+\[
+ D_p\ge \max_{0\le t\le n}
+ \left(W_t+\sum_{0\le i\le n,i\ne t}W_i v_p(|i-t|)\right).
+\]
+Each nonpeak valuation is bounded by the valuation of the gap. The term
+\(W_t\) pays for the peak when \(m=1\) or for a single unit at the peak
+in the exceptional case. Thus
+\[
+ \sum_{p\text{ active}} z_t r\log p
+ \ge \sum_{i=1}^n z_i\bigl(H-(1-x)\log(n/i)\bigr)
+ - \sum_{p\le N}(D_p/1000)\log p.
+\]
+Here we used the concavity of the logarithm on
+\(X_i/M=x+(1-x)i/n\).
+
+\subsection{Closing the inequalities}
+
+Put \(A=.90\) for \(j=2,n\ge34\) and \(A=.77\) for \(j=3,n\ge9\).
+The certificate requires the right side of the last display to be at
+least
+\[
+ (2s-2/3)(H-A+x)
+\]
+for all \(H\ge H_0\), \(0\le x\le1\). Since both sides are affine, it
+suffices to check the coefficient of \(H\) and the two endpoints at
+\(H=H_0\). In the square case \(H_0=\log 10500\). In the odd case
+take \(H_0\ge8\).
+
+For stability, all flags on the same line together weigh at most \(H/s\),
+since \(c_t\le1\) and the corresponding prime powers divide \(X_t\).
+The inequalities just proved give the lower bound
+\[
+ \sum w_p\ge (1-1/(3s))(H-A+x)
+ \begin{cases}1 &j=2,\\ 4/3 &j=3.\end{cases}
+\]
+This exceeds \(2(1-1/(3s))+2H/s\) for the stated ranges, by clearing
+denominators and using \(s\ge5\) or \(s\ge3\), respectively, and \(H\ge8\).
+
+Finally \(E\le 5(M+a)^2/(4n)\). With \(Q=3s\) and
+\(\mathcal H(Q)=Q\log Q/(Q-1)-\log(Q-1)\), the limiting archimedean
+bound divided by \(2(1-1/Q)\) is at most
+\[
+ H+x+\tfrac12\log(5/4)+\log 3+\mathcal H(Q)-\gamma-\log(2\pi)
+ < H-A+x.
+\]
+Indeed \(\mathcal H(Q)<.25\) for \(Q\ge17\) and
+\(\mathcal H(Q)<.4\) for \(Q\ge9\), while
+\(\gamma+\log(2\pi)>2.404\). Multiplication by \(2s-2/3\)
+contradicts the certified lower bound.
+\subsection{Reconstructing the seventeen certificates}
+For squares take \((n,N)=(34,36),(37,42),(43,49),(50,64),(65,99)\).
+For odd exponents use the following table with \(H_0=e\log 2\).
+\[
+\begin{array}{c|rrrrrrrrrrrr}
+ n&9&10&11&12&13&14&15&16&17&18&19&23\\
+ N&9&10&11&12&13&14&15&16&17&18&22&33\\
+ e&49&28&24&19&18&16&15&15&15&15&15&15
+\end{array}
+\]
+For each row the conclusion is \(H<H_0\) whenever \(n\le L\le N\).
+Choose \(W_i\) maximal subject to
+\[
+ A_1(3W_i+2000)^4(n^2+4(2i-n)^2)\le4n^2\,3000^4 A_2,
+\]
+where \((A_1,A_2)=(1,1)\) for squares and \((27^2,32^2)\) otherwise.
+In the latter case reset \(W_0=0\), since we omitted the first term
+in the lower bound. Take \(D_p\) equal to the maximum specified above.
+Define \(\rho(b,a)\) to be the bit length of
+\(\lfloor b^{100}/a^{100}\rfloor\), for \(b\ge a>0\). Thus
+\(\log(b/a)\le\rho(b,a)\delta\) for \(\delta=(\log 2)/100\). Put
+\[
+ C=\lceil1000(2\sqrt n-2/3)\rceil,\quad S=\sum_{i=1}^n W_i,\quad
+ B=\sum_{i=1}^n W_i\rho(n,i),\quad Q_0=\sum_{p\le N}D_p\rho(p,1).
+\]
+For squares put \((r,u,v)=(1335,129,15)\), otherwise
+\((r,u,v)=(100e,111,34)\). The seventeen rows satisfy
+\[
+ S\ge C,\qquad rC+B+Q_0\le rS+uC,\qquad
+ (r+v)C+Q_0\le rS .
+\]
+These suffice since \(H_0\ge r\delta\),
+\(u\delta\le A\), and \(v\delta\ge1-A\). In particular
+\(10500^{100}\ge 2^{1335}\). See \src{SharpCheck}, \src{SharpTables},
+\src{OddCheck}, \src{OddTables} and the accompanying integer check.
+
+\subsection{How much can the small primes contribute?}
+Return to \(n=k-1\) for the entire progression.
+\begin{proposition}\label{prop:oddlimits}
+There is no square product for \(34\le n\le99\). If \(P=y^\ell\)
+with \(\ell\) an odd prime and \(9\le n\le33\), then
+\[
+ (\ell=3,\ n\le13)\quad\text{or}\quad
+ (\ell=5,\ n\le10)\quad\text{or}\quad(\ell=7,\ n=9).
+\]
+\end{proposition}
+\begin{proof}
+Suppose \(M\le B\) and \(\ell\ge L\). Here \(L\) denotes a lower bound
+on the exponent. For each prime form
+\(e_p=v_p(n!)+\lfloor\log_p B\rfloor\), an upper bound on \(v_p(P)\)
+by Lemma~\ref{lem:peak}. Replace \(e_p\) by zero if \(e_p<L\).
+For squares round down to a multiple of two. In the row \(n=14,L=3\)
+we treat only \(\ell=3\) and round down to a multiple of three.
+Let \(C(B)\) be the product of \(p\) raised to the resulting exponents
+for primes up to \(101\) for squares and \(37\) otherwise.
+This bounds \(P\) from above. Indeed the next prime, \(103\) or \(41\),
+exceeds \(n\) and its \(L\)-th power exceeds the last endpoint
+in the appropriate row below. When \(d=2\) the factor for \(2\)
+can be omitted, giving \(C_{\rm odd}(B)\).
+
+Each row lists the successive upper endpoints \(B\) of consecutive
+integer intervals \([b,B]\) starting at one. They cover every possible
+\(M\) by the preceding height bounds.
+\begin{center}\small
+\begin{tabular}{@{}ccl@{}}
+\toprule
+\(n\)&\(L\)& Upper endpoints\\
+\midrule
+\(34\)--\(99\)&2&\(242,840,3720,6888,9408,10200,10500\)\\
+9&11&\(2186,48828124,1792160394036,116490258898218,2^{49}-1\)\\
+10&7&\(3124,4194303,2^{28}-1\)\\
+\(11\)--\(14\)&5&\(342,14640,1419856,6436342,2^{24}-1\)\\
+14&3&\(168,2400,24388,65535\)\\
+\(15\)--\(33\)&3&\(120,288,1330,12166,29790,32767\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each \(n,L\) the two initial checks and the test for each interval are
+\[
+ C(3n)<(n+2)^{n+1},\qquad C_{\rm odd}(3n)<n!\,2^n,\qquad
+ n^n C(B)<n!\max(3n+1,b)^n.
+\]
+These integer comparisons are obtained by summing
+\(\lfloor n/p^i\rfloor\) for \(1\le i\le6\) and counting powers of
+\(p\) up to \(B\) (\src{CapacityRows}, \src{OddCapRows}).
+
+The third test contradicts \(P\ge n!(M/n)^n\) if \(M>3n\).
+For \(M\le3n\) we have \(d=1\) or \(2\). For \(d=2\) use
+\(P\ge n!\,2^n\). For \(d=1\) use \(P\ge(n+2)^{n+1}\) if
+\(a\ge n+2\). Otherwise Bertrand's postulate gives a prime
+\(M/2<p\le M\), which occurs exactly once in the product since
+\(a\le n+1\) implies \(p\ge a\). Taking the remaining odd primes gives
+the stated alternatives (\src{Capacity}, \src{OddCapacity},
+\src{ThirdCheckpoint}).
+\end{proof}
+
+
+\section{Short products that are squares}\label{sec:squares}
+
+\begin{proposition}\label{prop:squares}
+If $a,d$ are coprime positive integers and $4\le k\le34$, then
+$\prod_{i=0}^{k-1}(a+id)$ is not a square.
+\end{proposition}
+
+We write $n=k-1$, $X_i=a+id$, $M=X_n$ and $H=\log M$.
+Suppose throughout this section that the product is a square.
+For a positive integer $u$ let $\operatorname{sf}(u)$ denote the unique
+squarefree integer $c$ such that $u=cx^2$ for some integer $x$.
+Put $c_i=\operatorname{sf}(X_i)$. As in Lemma~\ref{lem:peak} and
+\eqref{eq:peak},
+\begin{equation}\label{eq:sq-support}
+ c_i\mid\prod_{p\le\max(i,n-i)}p,\qquad
+ \gcd(c_i,c_j)\mid |i-j|,\qquad \prod_{i=0}^n c_i\text{ is a square},
+\end{equation}
+where the first product is over primes. Indeed, a prime with odd
+valuation at $i$ has odd valuation at another index $j$. Any common
+divisor of the two terms divides $i-j$, since it is coprime to $d$.
+This also explains why the support bound improves near the centre.
+
+\subsection{Four and five terms}
+
+We use Euler's four-term theorem in its product form. For $a,d>0$
+with $\gcd(a,d)=1$, the integer $a(a+d)(a+2d)(a+3d)$ cannot be a
+square. The formal proof by Piscitelli \cite{Piscitelli} is included in the
+formal development and invoked in \src{Four}. Its starting identity is
+\[
+ a(a+d)(a+2d)(a+3d)+d^4=(a^2+3ad+d^2)^2.
+\]
+Writing the right side as $U^2$ and the product as $y^2$ gives
+$(U-y)(U+y)=d^4$ with $\gcd(U,y)=1$. For odd $d$ the two factors
+are coprime fourth powers. For even $d$, $U-d^2$ and $U+d^2$ are
+coprime odd squares. The formal proof carries out the reductions
+and the descent excluding four distinct squares in arithmetic progression.
+We will also apply the product theorem to consecutive subblocks,
+since $\gcd(X_j,d)=1$ for every $j$.
+
+For $k=5$ choose the direction so that the five terms, in order, are
+$x,u,v,w,t$ with $3\nmid x$. Such an endpoint exists since the two
+endpoints have gcd dividing $4$. By \eqref{eq:sq-support}, $x$ is a
+square or twice a square. If $x$ is odd it is a square.
+Otherwise $d$ is odd and $u,w$ are odd. Their squarefree
+parts divide $6$, and $3\nmid w$ since $w\equiv x\bmod 3$. Thus
+$w\equiv1\bmod 8$. Since $u-w=\pm2d$ and $u$ is a square or three
+times a square, we get $u\equiv3\bmod 8$. The middle term has
+squarefree part dividing $2$, so
+\[
+ v\bmod 8\in\{0,1,2,4\},\qquad 2v=u+w\equiv4\pmod 8.
+\]
+Hence $v\equiv2\bmod 8$ and $x=2u-v\equiv4\bmod 8$, excluding
+twice a square. In both cases $x$ is a square. Removing it leaves a
+square product of four consecutive terms, a contradiction
+(\src{Five}, \src{FiveSquare}).
+
+\subsection{Determining the coefficients for six through twenty terms}
+
+For $m\ge2$ write
+\[
+ R_m(c)=\{cx^2\bmod m:0\le x<m\}.
+\]
+A necessary test on any subset of positions is that there be
+$\alpha,\delta\bmod m$ with $\gcd(\alpha,\delta,m)=1$ and
+$\alpha+i\delta\bmod m\in R_m(c_i)$ at all selected positions.
+The same pair must work at every selected position for that modulus.
+
+\begin{lemma}\label{lem:sq-profile}
+For $6\le k\le20$, up to reversal, the coefficient list is
+\[
+ \bigl(\operatorname{sf}(n!),\operatorname{sf}(1),
+          \operatorname{sf}(2),\ldots,\operatorname{sf}(n)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+The following finite calculation gives the lemma. The last column
+specifies an additional test on the completed list.
+\[
+\begin{array}{c|c|c|c}
+ k&\text{allowable }c_i&m&\text{additional modulus}\\ \hline
+ 6,7&c_i\mid30&8&\text{none}\\
+ 8,\ldots,11&c_i\mid210&24&\text{none}\\
+ 12,\ldots,20&\text{first condition of \eqref{eq:sq-support}}&24&9
+\end{array}
+\]
+For each of the $m^2$ pairs $(\alpha,\delta)$ discard those failing
+the gcd condition. At each position, list all allowable divisors $c$
+for which $\alpha+i\delta\bmod m\in R_m(c)$. For example,
+$R_{24}(1)=\{0,1,4,9,12,16\}$, so this list can be obtained by six
+multiplications per divisor. Traverse the lists recursively, rejecting
+a new coefficient if its gcd with an earlier choice fails the gap
+condition in \eqref{eq:sq-support}. Visit the indices in increasing
+order for $k\le11$ and from the centre outwards for $k\ge12$.
+For each completed list, require that its product $V$ satisfy
+$\lfloor\sqrt V\rfloor^2=V$, and discard lists beginning with four
+ones by the four-term theorem. Where indicated, require a successful
+test modulo $9$, allowing a fresh pair of residues.
+
+For each length there are exactly two distinct lists left, the
+displayed list and its reverse. The checks for $k\le11$ are
+in \src{SmallSquare}, \src{MediumSquare} and \src{Eleven}.
+For the last row, \src{TightCore} verifies coverage of the divisor
+tables, \src{TightSieve} proves that the genuine list reaches a leaf,
+and \src{Tight12} through \src{Tight20} verify the comparisons.
+Indeed the actual residues of $a,d$ always witness the local tests,
+and \eqref{eq:sq-support} guarantees that every genuine choice remains
+available (\src{TightCoeffs}).
+\end{proof}
+
+\subsection{A simultaneous descent for six through nineteen terms}
+
+Read the progression in the direction given by Lemma~\ref{lem:sq-profile},
+writing its terms as $E+iD$, where $D=d$ or $-d$.
+Set $K=\operatorname{sf}(n!)$. We have $E=Kx^2$ with $x>0$, and
+for $1\le i\le n$ there are positive rationals $y_i$ with
+\[
+ y_i^2=\frac{E+iD}{i}=D+\frac{Kx^2}{i}.
+\]
+We use the following table. The final column lists the local moduli
+used in the descent.
+\[
+\begin{array}{c|r|c|c|r|r|l}
+ k&K&(i,j,l)&\lambda&A&B&\text{moduli}\\ \hline
+ 6&30&(1,3,5)&1/2&1&6&8\\
+ 7&5&(2,4,5)&2&1&6&8\\
+ 8&35&(3,4,6)&6&105&210&3,5,8\\
+ 9,10&70&(1,5,7)&1/2&1&15&3,8\\
+ 11&7&(2,4,7)&2&3&10&3,8\\
+ 12&77&(3,7,9)&3&22&154&3,7,8\\
+ 13&231&(4,11,12)&2&7&154&3,7,8\\
+ 14&3003&(3,7,11)&1/2&39&182&3,7,8,11\\
+ 15&858&(1,11,13)&1/2&3&198&3,5,8\\
+ 16,17&1430&(11,13,15)&3/2&33&78&3,5,8\\
+ 18&24310&(5,11,17)&1/2&195&858&3,5,8,11,13\\
+ 19&12155&(11,13,17)&1&220&390&3,5,8,11
+\end{array}
+\]
+Each row satisfies
+\[
+ A=\lambda^2K(1/j-1/l),\qquad B=\lambda^2K(1/i-1/l).
+\]
+Starting with $(y_l,x/\lambda,y_j,y_i)$ and clearing denominators
+therefore gives integers $q,t,r,s\ge0$, $t>0$, with
+\begin{equation}\label{eq:sq-pair}
+ q^2+At^2=r^2,\qquad q^2+Bt^2=s^2.
+\end{equation}
+This step treats either direction identically since the $D$ terms cancel
+(\src{SixSeven}, \src{EightTen}, \src{Eleven}, \src{TwelveNineteen}).
+
+\begin{lemma}\label{lem:sq-descent}
+For every row of the table, \eqref{eq:sq-pair} has no solution in
+nonnegative integers with $t>0$.
+\end{lemma}
+\begin{proof}
+Choose a solution with least positive $t$. Then $\gcd(q,t)=1$,
+since a common factor divides $r,s$ as well. For each pair $(A,B)$
+in the table there is no $v\in\{0,1,4\}$ for which both $v+A$ and
+$v+B$ are squares modulo $8$. Thus $t=2m$ is even. Now $q,r,s$ are
+odd and each is coprime to $m$. Put $C=B-A$ and
+\[
+ u=(r+q)/2,\qquad v=(r-q)/2,\qquad w=(s-r)/2,\qquad z=u+v+w.
+\]
+All are positive, and the three differences of squares give
+\begin{equation}\label{eq:sq-split}
+ uv=Am^2,\qquad wz=Cm^2,\qquad (u+w)(v+w)=Bm^2.
+\end{equation}
+In each product the sum of the two factors is $r$ or $s$, hence
+coprime to $m$.
+
+If $UV=Nm^2$ and $\gcd(U+V,m)=1$, then for some $g\mid N$
+we have $U=gX^2$, $V=(N/g)Y^2$. Indeed, $e=\gcd(U,V)$ is coprime
+to $m$, so $e^2\mid N$. In the coprime pair $U/e,V/e$, assign
+each prime power of $N/e^2$ to the member divisible by that prime.
+The remaining factors are squares. Multiplying both coefficients
+by $e$ gives the required splitting. This argument allows arbitrary
+square factors in $N$.
+
+Apply the splitting to \eqref{eq:sq-split}. The coefficients of
+$u,v,w,z,u+w,v+w$ respectively are
+\[
+ g,\quad A/g,\quad f,\quad C/f,\quad j',\quad B/j',
+ \qquad g\mid A,\quad f\mid C,\quad j'\mid B.
+\]
+We claim that
+\begin{equation}\label{eq:sq-side}
+ g=C/f=j'\qquad\text{or}\qquad A/g=C/f=B/j'.
+\end{equation}
+Here is a full finite test of the claim. Loop over the three divisor
+sets. For each listed modulus $p$, loop over
+\[
+ (\bar u,\bar v,\bar w)\in R_p(g)\times R_p(A/g)\times R_p(f).
+\]
+Test membership of $\bar u+\bar v+\bar w$, $\bar u+\bar w$,
+$\bar v+\bar w$ in $R_p(C/f)$, $R_p(j')$, $R_p(B/j')$ respectively,
+reducing all sums modulo $p$. For $p=8$ require $\bar u+\bar v$ to
+be odd. For odd $p$ with $p^2\nmid A$, disallow
+$\bar u=\bar v=0$, since $p\mid u,v$ would imply $p\nmid m$
+and $p^2\mid A$. Retain the divisor triple if for each modulus
+there is at least one successful residue triple. In table order
+the numbers of retained divisor triples are
+\[
+ 2,\ 2,\ 4,\ 2,\ 2,\ 4,\ 2,\ 4,\ 2,\ 2,\ 2,\ 2,
+\]
+and all satisfy \eqref{eq:sq-side}. This is the test in \src{Grid}
+and \src{GridCases} for $k\ge12$. The smaller cases use
+\src{SixStep}, \src{EightRows} and \src{PairTest}. For $k=8$ the
+code requires $u+v\not\equiv0$ modulo $3$ and $5$, which follows
+also from $uv=105m^2$ and the exclusion of simultaneous zeros.
+
+By \eqref{eq:sq-side} we may interchange $u,v$ so that $u,u+w,z$
+are all the same coefficient times squares. Consequently
+\[
+ Q^2=u(u+w),\qquad R^2=uz,\qquad S^2=(u+w)z
+\]
+define integer squares. But $R^2-Q^2=uv=Am^2$ and
+$S^2-Q^2=(u+w)(v+w)=Bm^2$, contradicting minimality since
+$0<m=t/2<t$. The descent is verified in \src{SixDescent},
+\src{Eight}, \src{PairDescent} and \src{GridDescent}.
+\end{proof}
+
+\subsection{Eleven consecutive terms in the centre}
+
+For $21\le k\le34$ we retain just the positions $L,\ldots,L+10$
+with $L=\lfloor(k-11)/2\rfloor$. Their distances from the ends are
+bounded respectively by $11+i$ and $22-i$ at position $L+i$.
+This permits one calculation for the entire range of $k$.
+
+\begin{lemma}\label{lem:sq-center}
+In one of the two directions the selected block has the form
+$X+iD$, $0\le i\le10$, with $D=\pm d$ and
+\begin{equation}\label{eq:sq-center}
+ (b+ih)(X+iD)=r_i^2\quad(0\le i\le10),\qquad
+ (b,h)\in\{(0,1),(1,1),\ldots,(12,1),(1,2)\}
+\end{equation}
+for integers $r_i$.
+\end{lemma}
+\begin{proof}
+Write $v_i=c_{L+i}$. Use the same traversal modulo $24$ as in
+Lemma~\ref{lem:sq-profile}, now with positions
+$5,4,6,3,7,2,8,1,9,0,10$. At $i$ use all divisors of the product
+of primes up to $\max(11+i,22-i)$ and check the pairwise gcd
+conditions. We impose no square condition on the product of these
+eleven coefficients, since factors outside the block may contribute
+to its squarefree part.
+
+For each $m\in\{5,7,9,11,13\}$ maintain a set of pairs modulo $m$,
+initially all pairs. Each time $v_i$ is chosen, intersect this set
+with
+\[
+ \{(\alpha,\delta):\gcd(\alpha,\delta,m)=1,\
+                (\alpha+i\delta)\bmod m\in R_m(v_i)\}.
+\]
+Abandon a branch if any intersection is empty. For reproducibility,
+the sets are stored as integers, with the bit at $m\alpha+\delta$
+representing $(\alpha,\delta)$. To verify coverage of a stored set,
+loop over $0\le i\le10$ and $v_i,\delta,x\bmod m$ and check the bit at
+$\alpha=(v_ix^2-i\delta)\bmod m$ whenever the pair is primitive.
+Thus a genuine pair $(X_L,d)\bmod m$ cannot be lost.
+
+This gives 538 distinct complete lists. For each one, either all
+$v_i$ are $1$, or for one of the two orders and one of the fourteen
+pairs $(b,h)$ in \eqref{eq:sq-center} each $(b+ih)v_i$ in that
+order is a square. This last check uses the integer square root,
+including zero. The all-ones case contradicts the four-term theorem
+on the first four positions of the block. Multiplying by the squares
+$X_{L+i}/v_i$ in the corresponding order proves the assertion.
+The bit tests and traversal are in \src{CenterMask} and
+\src{CenterCore}. The $24$ initial values of $\alpha$ are covered
+by \src{CenterCheck0} through \src{CenterCheck5}, with the implication
+for the original block proved in \src{CenterSound} and \src{CenterCases}.
+\end{proof}
+
+\subsection{Forcing a large determinant}
+
+Write $\Delta=hX-bD$ in \eqref{eq:sq-center}. If an odd prime $p$
+does not divide $\Delta$, put $z=D/\Delta\bmod p$. Then for
+$t_i=b+ih$ we have in the field of $p$ elements
+\[
+ t_i(1+t_i z)=\frac{h}{\Delta}\,r_i^2.
+\]
+In particular the nonzero values of
+\[
+ F_p(t_i,z)=\bigl(t_i(1+t_i z)\bigr)^{(p-1)/2}\bmod p
+\]
+are all equal. Call $p$ forcing for $(b,h)$ if for each $0\le z<p$
+the eleven values contain two distinct nonzero residues. Every such
+$p$ divides $\Delta$. This remains true for $\Delta=0$, though
+the product of the primes then gives no lower bound.
+
+Here are sufficient finite checks. In each row take the product of
+the distinct forcing primes in the indicated interval. The lower
+bound applies separately to each pair $(b,h)$.
+\[
+\begin{array}{c|c|c}
+ (b,h)&\text{prime interval}&\text{product at least}\\ \hline
+ (0,1)&11\le p\le197&2^{146}\\
+ (0,1)&23\le p\le233&2^{138}\\
+ (b,1),\ 1\le b\le12&5\le p\le157&2^{151}\\
+ (1,2)&5\le p\le157&2^{151}
+\end{array}
+\]
+These bounds can be reproduced by trial division for primality,
+modular exponentiation for all $z$ and $i$, and integer multiplication.
+The certificates in \src{Force}, \src{Force20} and \src{CenterRows}
+use sufficient subsets of these primes. For the first two rows the
+index $i=0$ contributes zero. The values at $1,2$ cannot both be
+zero, so it suffices to compare the other nonzero values with the
+first nonzero one of these two. In the last two rows the certificate
+uses the first two indices and declines to certify a prime if both
+values vanish for some $z$. The implication from the tests to
+divisibility is proved in \src{Force} and \src{CenterForce}.
+
+\paragraph{Twenty terms.}
+By Lemma~\ref{lem:sq-profile}, $E=230945x^2$ and $i(E+iD)$ is
+a square for $1\le i\le10$. Take $(X,b,h)=(E,0,1)$, so that
+$\Delta=E$. The primes of the second row are coprime to
+$230945=5\cdot11\cdot13\cdot17\cdot19$ and therefore divide $x$.
+Consequently $M\ge x^2\ge2^{276}$ and $H\ge190$. This is the
+reason to use the coefficient at the endpoint as well as the ten
+neighbouring terms (\src{Twenty}).
+
+\paragraph{Twenty-one through thirty-four terms.}
+Use Lemma~\ref{lem:sq-center}. In reverse order $\Delta>0$.
+In forward order $X=a+Ld$ with $L\ge4$, so $\Delta>0$ also for
+$(b,h)=(1,2)$. If $h=1$ and $\Delta=0$ then $a=(b-L)d$.
+Coprimality gives $d=1$ and $a\le12-L\le8$. By Bertrand's postulate
+there is a prime in $((a+n)/2,a+n]$. This prime lies in the block
+and has valuation exactly one in its product, a contradiction
+(\src{Bertrand}).
+
+Thus $\Delta\ne0$. If $b=0$, the first row gives
+$M\ge X\ge2^{146}$. Otherwise
+\[
+ 2^{151}\le|\Delta|\le hX+b|D|\le16M .
+\]
+Either bound gives $H\ge100$ (\src{CenterBridge}).
+
+Finally, the large-height estimate of Section~\ref{sec:long}
+(\src{LargeGain}) excludes a square product both for $n=19$ with
+$H\ge190$ and for $20\le n\le33$ with $H\ge100$. Together with
+the descent and the first two lengths this proves
+Proposition~\ref{prop:squares} (\src{Twenty}, \src{CenterExclusion}).
+
+\section{Short progressions with prime exponent at least five}\label{sec:high}
+
+We retain $n=k-1$, $X_i=a+id$ and $M=X_n$, with $a,d$ positive
+and coprime. Throughout this section $\ell\ge5$ is prime and
+$\prod_{i=0}^n X_i$ is assumed to be an $\ell$th power.
+We first bound the height of a suitably chosen interior term.
+For $6\le k\le11$ a congruence test then reduces the problem to
+two types of coefficient vectors. Both can be ruled out using
+only six positions and the height bound.
+
+\subsection{A cyclic inequality with exceptional primes}
+
+We give the precise specialization of the cyclic estimate of
+\cite{OAI} used here. Write $v_p$ for the valuation with $v_p(p)=1$.
+All decimals in the inequalities below are rational numbers.
+
+\begin{lemma}\label{lem:high-cyclic}
+Let $T,U,V,C$ be positive integers with $T+U=V$ and $\gcd(U,V)=1$.
+Use either row of the table
+\[
+\begin{array}{c|c|c|c}
+ D&m&\lambda&E\\ \hline
+ 4&5&0.56758&2.020\\
+ 6&7&0.4548&3.002
+\end{array}
+\]
+and assume that every positive $v_p(T)$ is at least $m$.
+For $p\nmid C$ assume that every positive valuation of $U$ or $V$
+at $p$ is at least $D$. Then
+\begin{equation}\label{eq:high-cyclic}
+ \lambda\log T\le
+ \max\{9,\log(U^{2/D}+V^{2/D})\}+E+(1-1/D)\log C .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We recall the singleton case of \texttt{Fiber.bound} in
+\texttt{Beal/Cyclic/FiberGlobal} of \cite{OAI}, with its global
+hypothesis supplied by \texttt{global\_of\_spectral},
+\texttt{Spectral.inequality} and \texttt{localBridge}.
+For the two fibers used here its numerical data are
+\[
+\begin{array}{c|ccc|c}
+ D&\rho&m_0&b&w\\ \hline
+ 4&21/8&4&5/6&(1+2^{-1/4})/2\\
+ 6&31/8&3&2/3&((4/3)^{-1/8}+12^{-1/8})/2
+\end{array}
+\]
+and the parameter conditions are
+\[
+ m\ge m_0,\qquad \lambda\le b(1-1/m),\qquad
+ \lambda\le \frac{2}{\rho-1}
+       \left(w\sqrt{\rho(1-m^{-2})}-1\right).
+\]
+The last right hand side exceeds $0.567589$ and $0.454817$,
+respectively. Put
+\[
+ \beta(\rho)=2\log\rho+
+  2\left(\frac{\rho\log\rho}{\rho-1}-\log(\rho-1)\right)-4.83,
+ \qquad
+ E_D=\log D+\max\{0,\log D+\beta(\rho)\}.
+\]
+Here the two contributions outside the maximum in the singleton
+expense sum to $\log D$. In both rows $E_D\le E$ by
+\texttt{FiberNumbers} of \cite{OAI}. The parameters $m,\lambda$
+above are checked in \src{CyclicHeight}.
+
+For clarity, the local hypotheses of the cited theorem can be
+expressed using approximate derivations. At each $p$ let
+$\partial:\overline{\Q_p}\to\mathbb C_p$ range over maps satisfying
+\[
+\begin{aligned}
+ |\partial(x+y)-\partial x-\partial y|_p
+     &\le \max(|x|_p,|y|_p),\\
+ |\partial(xy)-x\partial y-y\partial x|_p&\le |xy|_p .
+\end{aligned}
+\]
+We extend $v_p$ to $\mathbb C_p$ with $v_p(0)=+\infty$.
+Take the singleton pair $(V,U)$. Its ratio is rational and hence
+Galois invariant, and the two entries are nonzero and distinct.
+Write $t=v_p(V-U)$ and take finitely supported numbers $\tau_p\ge0$.
+For each $p$ the theorem requires
+\[
+\begin{aligned}
+ &\min\{v_p(U),v_p(V)\}=0,\qquad t=0\ \text{or}\ t\ge m,\\
+ &v_p(\partial(V-U))\ge t-1,\\
+ &v_p(\partial W)\ge
+   \max\{x-1,x-\tau_p-x/D\},\qquad x=v_p(W),\quad W=U,V .
+\end{aligned}
+\]
+Under these hypotheses the gain $g_p=\lambda t-\tau_p$ is
+admissible, and the singleton theorem gives
+\[
+ \sum_p g_p\log p
+ \le \max\{9,\log(V^{2/D}+U^{2/D})\}+E_D .
+\]
+The maximum is an admissible archimedean bound at every embedding
+since the entries are positive rational integers.
+
+For a positive integer $W$ we have
+$v_p(\partial W)\ge\max(0,v_p(W)-1)$. Indeed the product rule at
+$1\cdot1$ gives $|\partial 1|_p\le1$, so the addition rule gives
+$|\partial W|_p\le1$. For $x=v_p(W)>0$, the product rule applied to
+$p(W/p)$ gives the other bound by induction on $x$. This deals with $V-U=T$
+and the first bound on each of $U,V$. Choose
+$\tau_p=(1-1/D)v_p(C)$. If $x>0$, then $\tau_p+x/D\ge1$,
+by $x\ge D$ for $p\nmid C$ and $x\ge1$ for $p\mid C$.
+For $x=0$ the bound $v_p(\partial W)\ge0$ suffices.
+The remaining hypotheses follow from coprimality and the assumption
+on $T$. Summing gives \eqref{eq:high-cyclic}.
+\end{proof}
+
+Suppose also that $U\le3T$, so $V\le4T$. Write $s=2/D$,
+$R=E+(1-1/D)\log C$. Since $\lambda>s$, we have $T<2^N$ whenever
+\[
+ \lambda N\log2>9+R,\qquad
+ (\lambda-s)N\log2>\log(3^s+4^s)+R.
+\]
+Indeed, for $\log T\ge N\log2$ both branches of
+\eqref{eq:high-cyclic} would be too small. The following table
+gives lower bounds on the differences of the two sides, in order.
+\[
+\begin{array}{cc|r|rr}
+ C&D&N&\text{first}&\text{second}\\ \hline
+ 6 &4&100&26.97&0.0035\\
+ 6 &6&67 &7.62 &0.0374\\
+ 30&4&126&35.99&0.0143\\
+ 30&6&83 &11.32&0.0433
+\end{array}
+\]
+The strict inequalities are checked in \src{CyclicHeight} and
+\src{Cyclic30}. They can also be verified by bracketing the
+radicals between consecutive multiples of $10^{-9}$ by powering,
+and evaluating logarithms after reduction by powers of $2$ to
+$1\le x\le2$. For $z=(x-1)/(x+1)$ the error in
+$2\sum_{r=0}^{11}z^{2r+1}/(2r+1)$ is at most
+$2z^{25}/(25(1-z^2))$.
+
+\subsection{Choosing the interior term}
+
+A prime dividing both $X_i$ and $X_j$ divides $i-j$ by primitivity.
+Thus if a prime divisor of $X_i$ occurs at no other position its
+valuation in $X_i$ is a multiple of $\ell$. We shall choose an
+interior $i$ for which $T=X_i$ is odd and all its prime divisors
+have this property. We take $U=X_h$, $V=2X_{(i+h)/2}$ with
+$|h-i|=2$. Then $T+U=V$, $U$ is odd, and $U,V$ are coprime
+because consecutive terms are coprime. Moreover $U\le3T$, $d<T$
+and $M\le nT$. Use the fiber $D=4$ if $\ell=5$ and $D=6$
+otherwise.
+
+\paragraph{Four and five terms.}
+For $k=4$, if $X_1$ is odd take $(i,h)=(1,3)$, and otherwise
+take $(2,0)$. In the latter case $X_2$ is odd since consecutive
+terms are coprime. All gaps from $i$ are at most two.
+For $k=5$, take $(i,h)=(2,4)$ when $X_2$ is odd. Otherwise
+$X_1,X_3$ are odd and at most one is divisible by $3$.
+Choose $i$ among these two indices with $3\nmid X_i$ and take
+$h=4-i$. The largest gap from such an $i$ is three.
+In every case the required isolation holds at $i$, and every prime
+outside $6$ occurs at most once in the progression. We have
+$3^\ell\le T$ since $T>1$ is an odd $\ell$th power. Using $C=6$
+above, and $3^{43}>2^{67}$, gives
+\begin{equation}\label{eq:high-short}
+ \ell\le 42,\qquad d<L_\ell,\quad M<nL_\ell,\qquad
+ L_\ell=\begin{cases}2^{100}&\ell=5,\\2^{67}&\ell\ge7.\end{cases}
+\end{equation}
+See \src{FourLocal}, \src{FourHeight} and \src{FiveHeight}.
+
+\paragraph{Six through nine terms.}
+Now $5\le n\le8$. We can choose $i$ so that $X_i$ is coprime
+to $6$ and neither $5$ nor $7$ can divide both $X_i$ and another
+term. The following are the candidate indices, all giving odd terms
+because $d$ is odd whenever $a$ is even.
+\[
+\begin{array}{c|cccc}
+ &n=5&n=6&n=7&n=8\\ \hline
+ a\ \text{odd}&2,4&2,4&2,4,6&2,4,6\\
+ a\ \text{even}&1,3&1,3,5&1,3,5&1,3,5,7
+\end{array}
+\]
+In each two-element set the largest gap from either index to
+any position is at most four, and $3$ excludes at most one
+candidate. For a three-element set the largest gap is at most six,
+and $3$ and $5$ each exclude at most one candidate.
+For the four-element set the only two candidates that can both
+be hit by $3$ are $1,7$. If this happens, $7$ cannot recur at
+$3$ or $5$, and at most one of these two indices is hit by $5$.
+Otherwise $3,5,7$ together exclude at most three candidates.
+This proves the assertion, since primes larger than seven exceed $n$.
+
+Take $h=i+2$ if $i\le3$ and $h=i-2$ otherwise.
+Both $h$ and $(i+h)/2$ are in $[2,6]\cap[0,n]$, so any prime
+at least seven dividing $U$ or $V$ occurs at a single position.
+Use $C=30$. We have $5^\ell\le T$, whereas $T<2^{126}$ for
+$\ell=5$ and $T<2^{83}$ otherwise. Since $5^{36}>2^{83}$ and
+$\ell$ is prime, we obtain
+\begin{equation}\label{eq:high-range}
+ \ell\le31,\qquad M<B_\ell,\qquad
+ B_\ell=\begin{cases}2^{129}&\ell=5,\\2^{86}&\ell\ge7.\end{cases}
+\end{equation}
+See \src{InnerIndex} and \src{InnerHeight}. For $k=10,11$,
+Proposition~\ref{prop:oddlimits} leaves only $(k,\ell)=(10,5)$,
+$(10,7)$ and $(11,5)$, with $M<2^{49}$ for $k=10$ and
+$M<2^{28}$ for $k=11$. Thus \eqref{eq:high-range} holds in
+these cases too, as in \src{HighRange}.
+
+\subsection{The projective test}
+
+Suppose that on a set of positions $I$ we have
+$X_i=c_i x_i^\ell$ with $c_i,x_i$ positive integers.
+For a prime $q>n$ satisfying $\ell\mid q-1$ and $q\nmid c_i$
+for $i\in I$, write
+\[
+ e_q=(q-1)/\ell,\qquad \chi_q(u)=u^{e_q}\pmod q,
+\]
+including $\chi_q(0)=0$. Define $S_q(c;I)$ by the following
+finite test on the projective line over $\Z/q\Z$.
+\begin{enumerate}
+\item Visit $(z,t)=(1,0)$ and $(z,1)$ for $0\le z<q$.
+\item Compute $b_i=\chi_q(c_i^{\ell-1}(z+it))$ for $i\in I$.
+Retain the point if the set of nonzero $b_i$ has at most one element.
+\end{enumerate}
+When $I$ consists of all the positions, abbreviate this set by
+$S_q(c)$. It contains the point $(a:d)$ reduced modulo $q$.
+Indeed this point exists by primitivity. For its representative
+$(z,t)=u(a,d)$, $u\ne0$ modulo $q$, each nonzero entry equals
+$\chi_q(u)$ by Fermat's little theorem applied to $c_i x_i$.
+
+Consequently an empty set gives a contradiction. If the only
+survivor is $(1:0)$, then $q\mid d$. If the only survivor is
+$(-j:1)$ for $0\le j\le n$, then $q\mid X_j$. Since $q>n$ the
+prime divides no other term, and therefore $q^\ell\mid X_j$.
+This last conclusion also holds when $j\notin I$. For distinct
+primes giving the same conclusion we can multiply the divisibilities.
+
+\subsection{The four- and five-term certificates}
+
+For $k=4$, only $2,3$ can divide two or more terms.
+Either prime $p$ occurs at most twice. If it occurs only once,
+its valuation there is a multiple of $\ell$. If it occurs twice
+the gap is $p$, so the lesser of the two valuations is $1$,
+and the other is $-1$ modulo $\ell$.
+Thus $X_i=c_i x_i^\ell$ with a vector obtained as follows.
+Start with all entries one and make two independent choices.
+\begin{itemize}
+\item For $r=0,1,2,3$ multiply the entries at $r$ and
+$r+2\bmod 4$ by $2$ and $2^{\ell-1}$, respectively.
+For $r=4$ do nothing.
+\item For $s=0,1$ multiply the entries at $3s$ and $3-3s$
+by $3$ and $3^{\ell-1}$, respectively. For $s=2$ do nothing.
+\end{itemize}
+These are the $15$ choices in \src{FourCoeffs} and
+\src{FourCertificates}.
+
+For $k=5$, and later for larger $k$, use Lemma~\ref{lem:peak}
+directly. For each prime $p<k$ choose $t_p$ independently in
+$\{0,\ldots,k\}$, where $k$ denotes absence. Form $c_i$ by
+multiplying the powers $p^{v_p(c_i)}$ from \eqref{eq:peak}.
+Every actual progression has $X_i=c_i x_i^\ell$ for one of
+these choices. For $k=5$ there are $6^2=36$ choices of $(t_2,t_3)$,
+including repeated vectors. See \src{PeakCoeffs} and
+\src{FiveCertificates}.
+
+For either length, if $\ell\ge17$ and $c_2=c_3=1$, then
+$x_2^\ell=X_2\le M<4\cdot2^{67}<17^{17}$. Hence $x_2\le16$.
+But $x_3>x_2$ gives
+\[
+ \frac32>\frac{X_3}{X_2}
+   =\left(\frac{x_3}{x_2}\right)^\ell
+   \ge (17/16)^{17}>\frac32.
+\]
+This rules out these vectors without any primes.
+
+\begin{lemma}\label{lem:high-short-table}
+For each prime $5\le\ell\le42$ and each of the remaining choices
+at $k=4,5$, the projective test gives a contradiction to
+\eqref{eq:high-short} using primes at most $751$.
+\end{lemma}
+
+\begin{proof}
+Here is the full enumeration, with products initialized separately
+for each choice. Visit the primes $q\le751$ with $\ell\mid q-1$
+in increasing order. All exceed $n$ and are coprime to the
+coefficients. With $P_\infty=P_0=\cdots=P_n=1$, perform the
+following operations, stopping at the first exclusion.
+\begin{enumerate}
+\item If $S_q(c)$ is empty, exclude the choice.
+\item If $S_q(c)=\{(1:0)\}$, multiply $P_\infty$ by $q$.
+Exclude if $P_\infty\ge L_\ell$.
+\item If $S_q(c)=\{(-j:1)\}$ for some $0\le j\le n$,
+multiply $P_j$ by $q$. Exclude if $P_j^\ell\ge nL_\ell$.
+\end{enumerate}
+The tests are sufficient because $P_\infty\mid d$ and
+$P_j^\ell\mid X_j$. A set giving none of these outcomes requires
+no update. The counts below are in the order of the three tests,
+followed by the number already excluded by the ratio argument.
+Each row refers to one exponent at a time.
+\[
+\begin{array}{c|c|c|rr}
+ & k=4&k=5&\multicolumn{2}{c}{\text{largest prime needed}}\\
+ \ell &\text{counts}&\text{counts}& k=4& k=5\\ \hline
+ 5 &(10,1,4,0)&(26,2,8,0)&751&401\\
+ 7 &(10,1,4,0)&(28,2,6,0)&337&337\\
+ 11&(10,1,4,0)&(28,2,6,0)&661&617\\
+ 13&(10,1,4,0)&(28,2,6,0)&677&599\\
+ 17\le\ell\le41 &(10,0,4,1)&(26,0,6,4)&
+ \multicolumn{2}{c}{\text{least prime }1\bmod\ell}
+\end{array}
+\]
+For example at $k=4,\ell=5,(r,s)=(0,2)$ the vector is
+$(2,1,16,1)$. At $q=11,31,41,71,101$ the sole survivor is
+$(-2:1)$, and $(11\cdot31\cdot41\cdot71\cdot101)^5>3\cdot2^{100}$.
+
+For a verification using only the primes needed for each exclusion,
+\src{FourCertificates} and \src{FiveCertificates} give one list
+and one target per choice. They check primality, the congruence
+on $q$, distinctness, the point tests, and the product threshold
+by kernel evaluation. For four entries it suffices to compare
+all pairs except $(b_2,b_3)$, since at least one of $b_0,b_1$
+is nonzero. The deductions for actual
+progressions are in \src{FourSound}, \src{FourSieve},
+\src{FiveSound} and \src{FiveHigh}.
+\end{proof}
+
+\subsection{Reduction to distances for six through eleven terms}
+
+Consider the $39$ pairs $(k,\ell)$ remaining in
+\eqref{eq:high-range}, with the restrictions already given for
+$k=10,11$. We first use all $k$ positions.
+
+\begin{lemma}\label{lem:high-shapes}
+Take all choices in \eqref{eq:peak}. If $S_q(c)$ is nonempty
+for every prime listed in the corresponding column below, then
+either all $c_i=1$, or for some $0\le j\le n$ we have
+$c_i=|i-j|$ for every $i\ne j$.
+\[
+\begin{array}{c|ccccccccc}
+ \ell&5&7&11&13&17&19&23&29&31\\ \hline
+ q&11&29&23&53&103&191,229&47&59&311
+\end{array}
+\]
+For $(k,\ell)=(6,5)$ also use $q=31$.
+\end{lemma}
+
+\begin{proof}
+We describe the finite verification in detail. For each column
+and length, loop over $t_2,t_3,t_5=0,\ldots,k$, and also
+$t_7=0,\ldots,k$ if $k\ge8$. Compute $c$ from
+\eqref{eq:peak}. Discard a choice if any of the indicated
+tests gives an empty set. For every remaining choice, test
+\[
+ (\forall i,\ c_i=1)\quad\text{or}\quad
+ \bigvee_{j=0}^{n}\ \bigwedge_{\substack{0\le i\le n\\ i\ne j}}
+                      (c_i=|i-j|).
+\]
+The counts of surviving choices before this final test are as follows.
+The last exponent column gives the count for each eligible prime in
+the indicated interval.
+\[
+\begin{array}{c|r|rrr|r}
+ k&\text{choices per exponent}&5&7&11\le\ell\le31&
+       \text{failures}\\ \hline
+ 6&343&39&27&27&0\\
+ 7&512&22&20&20&0\\
+ 8&6561&93&93&93&0\\
+ 9&10000&54&64&52&0\\
+ 10&14641&35&43&-&0\\
+ 11&20736&26&-&-&0
+\end{array}
+\]
+Thus $206762$ choices are examined. Removing duplicates leaves
+$k+1$ distinct surviving vectors per pair $(k,\ell)$.
+
+For an efficient way to reproduce the test, change the
+representatives to $(1,t)$ and $(0,1)$. In the first chart,
+position zero is nonzero. For $1\le i\le n$ precompute the sets
+\[
+ A_i(g)=\{0\le t<q:\chi_q(1+it)=g\}.
+\]
+The chart contains a survivor if and only if
+\[
+ \bigcap_{i=1}^n\left(A_i(0)\cup
+            A_i\big(\chi_q(c_0^{\ell-1}c_i)\big)\right)
+ \ne\varnothing.
+\]
+Indeed the required equality at a nonzero
+position is $\chi_q(1+it)=\chi_q(c_i)/\chi_q(c_0)$.
+The representative $(0,1)$ survives if and only if
+$\chi_q(i)=\chi_q(c_1^{\ell-1}c_i)$ for $1\le i\le n$,
+since $q\ge k$.
+
+In \src{HighCore} the sets $A_i(g)$ are stored as bit masks.
+The formal check only requires that the stored masks contain
+every indicated parameter. This suffices because enlarging a set
+cannot cause a genuine choice to be discarded.
+The implication from an actual progression to acceptance is proved
+in \src{HighDirection} and \src{HighAllowed}. The $39$ individual
+kernel checks, beginning with \src{High6P5}, are assembled in
+\src{HighCover}.
+\end{proof}
+
+\begin{lemma}\label{lem:high-distance}
+For the same range of parameters, suppose that either
+$X_0,\ldots,X_5$ are all $\ell$th powers, or there exists
+$0\le j\le n$ such that
+\[
+ X_i=|i-j|x_i^\ell\qquad(0\le i\le5,\ i\ne j).
+\]
+Then $M\ge B_\ell$.
+\end{lemma}
+
+\begin{proof}
+Call the two cases the power case and the distance case.
+In the power case with $\ell\ge17$, suppose $M<B_\ell=2^{86}$.
+Writing $X_4=x^\ell$ and $X_5=y^\ell$, we have $x\le33$ by
+$34^{17}>2^{86}$. Now
+\[
+ \frac54>\frac{X_5}{X_4}\ge(34/33)^{17}>\frac54,
+\]
+a contradiction.
+
+For the remaining cases use the following lists of primes.
+In the power case use $c_i=1$ at $0\le i\le5$.
+In the distance case take $c_i=|i-j|$ on these six positions,
+omitting $i=j$ whenever it lies there. Equivalently the omitted
+position can be assigned the identically zero character value.
+Each prime in the middle column forces $(1:0)$ in the power
+case. Each prime in the last column forces $(-j:1)$ in the
+distance case, simultaneously for all $0\le j\le10$.
+\[
+\begingroup
+\setlength{\arraycolsep}{4pt}
+\begin{array}{c|l|l}
+ \ell&\text{power case}&\text{distance case}\\ \hline
+ 5&11,31,41,61,71,101,131,151,181,191,&11,31,41,61,71\\
+  &211,241,251,271,281,311,331,401,421&\\
+ 7&29,43,71,113,127,197,211,239,281,337,379,421&29,43,71\\
+ 11&23,67,89,199,331,353,397,419,463,617,661&23,67\\
+ 13&53,79,131,157,313,443,521,547,599,677,859&53,79\\
+ 17&\text{ratio argument}&103\\
+ 19&\text{ratio argument}&191\\
+ 23&\text{ratio argument}&47\\
+ 29&\text{ratio argument}&59\\
+ 31&\text{ratio argument}&311
+\end{array}
+\endgroup
+\]
+To check any entry, verify $q>10$ and $\ell\mid q-1$, then
+run the two steps of the projective test on the indicated
+positions. For every retained point check $t=0$ in the middle
+column or $z+jt=0\bmod q$ in the last. The product $P$ of the
+primes in each nonempty middle list satisfies $P\ge B_\ell$.
+The product $Q$ in each last list satisfies $Q^\ell\ge B_\ell$.
+For example in the first row $Q=11\cdot31\cdot41\cdot61\cdot71$
+and $2^{129}<Q^5<2^{130}$. The point and product checks are
+given in \src{DistanceChecks}.
+
+In the power case $P\mid d$, which implies $M\ge B_\ell$.
+In the distance case $Q^\ell\mid X_j$ by isolation, even if
+$j>5$. Again $M\ge B_\ell$. This is the deduction in
+\src{HighDistance}.
+\end{proof}
+
+\begin{proposition}\label{prop:high}
+For $4\le k\le11$ the product of a primitive progression of
+positive integers with positive difference cannot be an $\ell$th
+power for any prime $\ell\ge5$.
+\end{proposition}
+
+\begin{proof}
+For four and five terms, \eqref{eq:high-short} and
+Lemma~\ref{lem:high-short-table} together with the ratio argument
+exclude all choices. For the other lengths, after applying
+Proposition~\ref{prop:oddlimits} at $k=10,11$, use
+\eqref{eq:high-range}. The actual coefficient vector passes
+every indicated projective test. Lemma~\ref{lem:high-shapes}
+therefore gives one of the two hypotheses of
+Lemma~\ref{lem:high-distance}, contradicting $M<B_\ell$.
+The corresponding formal conclusions are in \src{FourHigh},
+\src{FiveHigh} and \src{HighSound}.
+\end{proof}
+
+
+\section{Short cubes and two maps to a sextic}\label{sec:cubes}
+We now take \(\ell=3\) and write \(X_i=c_i x_i^3\) as in
+\eqref{eq:peak}. For a modulus \(q\) a row passes the local test if
+there exist residues \(A,D\) with \(\gcd(A,D,q)=1\) such that
+\[
+ A+iD\bmod q\in\{c_i x^3\bmod q:0\le x<q\}
+\]
+at every index. This test uses all primitive pairs, including those
+with \(D\) a nonunit. It can be implemented by intersecting sets of
+pairs as in Section~\ref{sec:squares}.
+
+\subsection{Two small cubic equations}
+\begin{lemma}\label{lem:two}
+For \(m=3,18\) there is no solution of \(x^3+y^3=m z^3\)
+in integers with \(\gcd(x,y)=1\) and \(z\ne0\).
+\end{lemma}
+\begin{proof}
+Choose a solution minimizing \(|z|\) for a fixed \(m\). Put
+\(S=x+y\). Then \(3\mid S\), and \(6\mid S\) when \(m=18\).
+The integer \(N=(x^2-xy+y^2)/3=S^2/3-xy\) is coprime to \(S\)
+since \(3\nmid xy\) and every prime dividing \(S\) is prime to \(xy\).
+Thus \(N\) is a cube and
+\[
+ S=t^3\quad(m=3),\qquad S=6t^3\quad(m=18),\qquad t\mid z .
+\]
+In the Euclidean ring \(\Z[\omega]\), \(\omega^2+\omega+1=0\),
+the element
+\[
+ \eta=\frac{\omega x+\omega^2 y}{1+2\omega}
+     =\frac{2x-y}{3}+\frac S3\,\omega
+\]
+has norm \(N\). A common prime factor of \(\eta,\bar\eta\) would
+divide their difference and therefore \(S\), impossible by coprimality.
+Consequently \(\eta\) is a cube up to a unit. The coefficient of
+\(\omega\) in a cube is \(3rs(r-s)\) for its root \(r+s\omega\),
+hence divisible by both 2 and 3. For \(m=3\) we have \(3\mid t\)
+so \(3\mid S/3\). For \(m=18\) we have \(2\mid S/3\). The two
+coordinates of \(\eta\) are coprime, since they recover \(x,y\) by
+integer linear combinations. Multiplying by \(\pm\omega\) or
+\(\pm\omega^2\) would destroy the indicated divisibility of the
+second coordinate. Absorbing the sign gives \(\eta=(r+s\omega)^3\)
+with \(\gcd(r,s)=1\).
+
+For \(m=3\) we obtain \(9rs(r-s)=t^3\). For \(m=18\) we obtain
+\(9rs(r-s)=6t^3\), so \(t=3T\) and \(rs(r-s)=18T^3\).
+The three factors are pairwise coprime. Reorder and change signs
+to write them as \(u,v,w\) with \(u=v+w\) and \(3\mid u\),
+changing the sign of \(t\) or \(T\) as needed. In the first case
+\(9u,v,w\) are signed cubes, so
+\(u=3Z^3,\ v=X^3,\ w=Y^3\) and \(3Z\mid t\).
+In the second case \(9\mid u\). If \(v\) or \(w\) is even, the two
+summands are a cube and twice a cube, both prime to 3. Their sum
+cannot vanish modulo 9, since unit cubes are \(\pm1\bmod 9\).
+Thus \(u=18Z^3,\ v=X^3,\ w=Y^3\) with \(Z\mid T\).
+In either case \(X,Y\) are coprime and \(0<|Z|<|z|\), a contradiction.
+See \src{CubeThree} and \src{CubeEighteen}.
+\end{proof}
+
+\subsection{Four and five terms}
+Four successive pure cubes are impossible. Indeed if the common
+difference were odd, two even cubes two indices apart would give
+\(8\mid2d\). Hence all four are odd. Select three consecutive terms
+with middle term prime to 3, possible by adjacent coprimality. The
+outer terms are coprime because their gcd divides 2. The classical
+descent for \(x^3+z^3=2y^3\) excludes this nonconstant progression
+of positive cubes. The precise instance used here is
+\texttt{QuarticCube.AP.descent} in~\cite{OAI}, applied in
+\src{FourCubeReduction}.
+
+For \(k=4,5\) form all \((k+1)^2\) choices in \eqref{eq:peak}
+for \(2,3\). Retain the rows passing the test modulo 7, where the
+cube residues are \(0,\pm1\). Besides the row of ones the resulting
+lists, up to reversal, are
+\[
+\begin{array}{c|lll}
+4&(2,1,4,1)&(36,1,2,3)&(6,1,4,9)\\
+5&(2,1,2,1,2)&(1,36,1,2,3)&(9,1,2,3,4).
+\end{array}
+\]
+For the first column the last three terms at length four, or the first
+three at length five, give a sum of two positive cubes equal to a
+cube. This contradicts Fermat's theorem for exponent three.
+In the middle column take the entries with coefficients \(36,1,3\)
+in that order. Their index gaps are \(1,2\). Thus
+\(2(36x^3)+3w^3=3v^3\), or \(v^3-w^3=3(2x)^3\).
+Here \(\gcd(v,w)=1\), since its cube divides the index gap two.
+For the last row of length five, the terms at indices \(0,2,4\)
+give \(9x^3+4u^3=4z^3\). Thus \(x\) is even and
+\(z^3-u^3=18(x/2)^3\), again with coprime bases. Apply
+Lemma~\ref{lem:two}. This leaves the single four-term row
+\((6,1,4,9)\), treated in Section~\ref{sec:descent}. See
+\src{FourCubeCases}, \src{LastCube}, \src{FiveCubic} and \src{FiveFinal}.
+
+\subsection{Six through eleven terms}
+For \(6\le k\le11\), use every \(p<k\) in \eqref{eq:peak} and
+intersect the tests modulo 7 and 9. There are respectively
+\(7,8,9,10,11,12\) distinct surviving rows in order of increasing
+\(k\). The finite check in \src{CubeMap} and \src{CubeClass}
+is reproduced by the following comparisons. Discard rows beginning
+with four ones. In one of the two orders every remaining row satisfies
+at least one of
+\[
+ (c_0,c_2,c_3)=(2,18,1),\qquad (c_0,c_1,c_3)=(3,2,6),\qquad
+ (c_{j+1},\ldots,c_{j+4})=(1,2,3,4)
+\]
+for \(0\le j\le k-5\) in the last alternative. The first two give
+\(x_0^3+x_3^3=(3x_2)^3\) and \(x_0^3+x_3^3=x_1^3\), respectively,
+both impossible.
+
+In the last alternative let \(E>0\) be the preceding term and
+\(D=\pm d\) the oriented difference. The four terms are
+\[
+ E+D=u^3,\quad E+2D=2v^3,\quad E+3D=3w^3,\quad E+4D=4z^3 .
+\]
+Thus \(E\) is even, \(u,w\) odd, \(u>v\) and \(w>z\), the last
+two inequalities following by dividing the terms by their offsets.
+Substitution of \(u^3=9w^3-8z^3\), \(v^3=3w^3-2z^3\) gives
+\[
+ x=\frac{2vz}{uw},\qquad
+ y=\frac{-27w^6+36w^3z^3-16z^6}{(uw)^3},\qquad
+ y^2=x^6-3x^3+9 .
+\]
+Here \(0<x<2\) and \(v_2(x)\ge1\), contradicting
+Theorem~\ref{thm:curve} below (\src{CubeOriented}, \src{CubeToCurve}).
+
+\subsection{Twelve through fourteen terms}
+Keep indices 3 through 10, writing the selected terms as \(A+id\)
+for \(A=a+3d\), \(0\le i<8\). No two indices in the original range
+differ by 11 or 13 with one in this window. These primes therefore
+contribute no coefficient there. For each \(p=2,3,5,7\) separately,
+project the prime-power rows of \eqref{eq:peak} onto these indices
+and take the union over the three lengths. The four sets have sizes
+\(17,16,10,15\). Take their Cartesian product, multiplying entries
+coordinatewise. This enlarges the search to \(40800\) rows, of which
+\(40484\) fail modulo 7 and a further \(108\) fail modulo 9.
+
+For each survivor try
+\[
+ (u,v,h)\in\{(1,0,0),(5,0,2),(9,0,2)\}
+ \cup\{(0,j,1):1\le j\le3\}\cup\{(j,0,1):0\le j\le10\}.
+\]
+Write \(b_i=|u-v-ih|\). Require at every position that \(b_i=0\),
+\(b_i=c_i\), or \((b_i,c_i)=(8,1)\), now numbering the coefficients
+from zero in the window. Exactly 207 rows fit. The sole exception
+\((490,9,4,1,6,25,2,21)\) fails modulo 13
+(\src{CubeWindow}, \src{CubeWindowCheck}).
+
+For a fit every \(b_i^2(A+id)\) is a cube. For each
+\(q\in\{7,13,19,31,37,43,61\}\), normalize \((A,d)\) modulo \(q\)
+to \((z,t)=(1,0)\) or \((z,1)\) with \(0\le z<q\).
+All nonzero members of
+\[
+ \bigl\{(b_i^2(z+it))^{(q-1)/3}\bmod q:0\le i<8\bigr\}
+\]
+are equal, since normalization multiplies all terms by the same
+nonzero scalar. For each of the seventeen triples, looping over the
+\(q+1\) pairs shows that equality forces \(hz+(u-v)t=0\bmod q\).
+Thus the product of the seven primes divides
+\(hA+(u-v)d=ha+(3h+u-v)d>0\). This integer is at most
+\(12M<15\cdot2^{24}\) by Section~\ref{sec:weighted}, while the prime
+product is larger. This finishes the window argument
+(\src{CubePacket}, \src{CubePacketSound}, \src{CubeMid}).
+
+\section{A descent on quadratic polynomials}\label{sec:descent}
+The curve and the progression maps come from Bennett, Bruin, Gy\H{o}ry
+and Hajdu~\cite[\S5.2]{BBGH}. Their analysis used Chabauty's method.
+We only need one residue class. We treat it by halving a polynomial
+support and descending on a finite $2$-adic valuation. The argument
+here expands the descent recorded in the \href{https://github.com/dawncx0825/JSP-000546/blob/b58a28b7276e8fd635c2f8cbfb987ceeb27322d5/lean/docs/SexticDescent.md}{project notes}.
+
+Put \(F(X)=X^6-3X^3+9\) and write \(v=v_2\), with \(v(0)=+\infty\).
+
+\begin{theorem}\label{thm:curve} If \(x,y\in\mathbf Q\), \(y^2=F(x)\) and \(v(x)\ge 1\), then \(x\in\{0,2\}\).\end{theorem}
+
+\subsection{The sextic field and the small prime ideals}
+
+Write \(P(T)=T^6-3T^3+3\), let \(\beta\) be a root, and put
+\(K=\mathbf Q(\beta)\), \(\alpha=\beta^2\), and \(\zeta=\beta^3-2\). Eisenstein's criterion at 3 gives
+\([K:\mathbf Q]=6\). We have \(F(\alpha)=0\) for
+\(F(X)=X^6-3X^3+9\). Moreover \(\beta^3=1+\alpha^3/3\), so
+\(\beta=(1+\alpha^3/3)/\alpha\). Thus \(F\) is the minimal polynomial of \(\alpha\).
+The identity \((2\beta^3-3)^2=-3\) rules out real embeddings.
+
+Write \(D_K\) for the field discriminant. The power basis generated by \(\beta\)
+has discriminant \(-N_{K/\mathbf Q}(P'(\beta))=-3^{11}\). Indeed,
+\(P'(\beta)=3\beta^2(2\beta^3-3)\), \(N(\beta)=3\), and \(N(2\beta^3-3)=27\)
+since its square is \(-3\) and the embeddings occur in complex conjugate pairs.
+The integral change of basis matrix gives \(|D_K|\le 3^{11}\). Consequently the
+Minkowski bound is at most
+\[
+ \left(\frac4\pi\right)^3 \frac{6!}{6^6}\sqrt{3^{11}} < 14 .
+\]
+The final inequality follows from \(\pi>3.14\) and \(\sqrt{3^{11}}<421\).
+It suffices to show that every prime ideal of norm at most 13 is principal.
+
+For a maximal ideal above 2, let \(x\) denote the reduction of \(\beta\). Then
+\(x^6+x^3+1=0\), so \(x\) has order 9. The residue field has size \(2^f\)
+with \(1\le f\le6\) since the ideal norm divides \(N((2))=64\).
+The divisibility \(9\mid2^f-1\) forces \(f=6\). Thus the ideal equals \((2)\).
+In particular the residue classes of \(1,\beta,\ldots,\beta^5\) are linearly
+independent over \(\mathbf F_2\), since the same order argument applies to the
+subfield generated by \(x\).
+
+At 3, the relation \(P(\beta)=0\) forces every prime above 3 to contain
+\(\beta\). Since the norm of \((\beta)\) is 3, this principal ideal is the only
+such prime. For residue characteristic \(p\ge5\) the norm bound forces the
+residue field to be \(\mathbf F_p\) with \(p\in\{5,7,11,13\}\). The element
+\(\beta^3-2\) reduces to a primitive cube root of unity, excluding 5 and 11.
+
+For the remaining primes set
+\[
+ x_0=\beta,\qquad x_1=\beta^4-2\beta,\qquad x_2=\beta-\beta^4.
+\]
+All three have cube \(\beta^3\), and so all satisfy \(P\). Define
+\[
+ g_7(X)=1+X,\qquad g_{13}(X)=(X^3-1)(1+X)+X^2.
+\]
+Each \(g_p(x_i)\) has norm \(p\). For \(p=7\), evaluate \(P(-1)=7\).
+For \(p=13\), use the auxiliary polynomial
+\[
+ E(T)=T^6-9T^5+36T^4-63T^3+63T^2-36T+21 .
+\]
+Substituting \(T=g_{13}(X)+1\) gives zero modulo \(P(X)\).
+The polynomial \(E\) is Eisenstein at 3, so \(E(T+1)\) is the minimal polynomial
+of \(g_{13}(x_i)\), and \(E(1)=13\).
+
+Direct reduction modulo \(P\) gives
+\[
+ \prod_{i=0}^2g_7(x_i)=1+\beta^3,
+ \qquad \prod_{i=0}^2g_{13}(x_i)=5-\beta^3 .
+\]
+The first product vanishes in any residue field of size 7. Indeed \(x^6=1\)
+and \(P(x)=0\) give \(3x^3=4\), hence \(x^3=-1\).
+For a residue field of size 13, the equations \(x^{12}=1\) and
+\(x^{12}=9x^3-18\) give \(x^3=5\), so the second product vanishes.
+In either case one of the factors belongs to the given prime ideal, and its norm
+proves equality of the two ideals. This proves that \(\mathcal O_K\) is a PID.
+
+The formal proof is split between \src{SexticDiscr}, \src{SexticTwo}, \src{SexticNorm},
+\src{SexticBound} and \src{SexticPID}. Its final statement is \texttt{JSP546.Sextic.pid}.
+
+Three explicit global units will suffice. In addition to \(-1\) take
+\[
+ \begin{aligned}V&=25-18\beta-16\beta^3+4\beta^4+4\beta^5,\\ W&=25+24\beta+12\beta^2-16\beta^3-14\beta^4-8\beta^5.\end{aligned}
+\]
+Direct multiplication gives their inverses
+\[
+ \begin{aligned}V^{-1}&=-215+114\beta+84\beta^2+88\beta^3-100\beta^4-4\beta^5,
+ \\ W^{-1}&=-215+72\beta+72\beta^2+88\beta^3+14\beta^4-76\beta^5.\end{aligned}
+\]
+Thus for \(i,j,k\in\{0,1\}\) the products \(E_{ijk}=(-1)^i V^j W^k\) satisfy
+\[
+ E_{ijk}\equiv1+2(i+j\beta+k\beta^4)\pmod4.
+\]
+These eight units are distinct modulo squares. Indeed a square unit congruent to 1 modulo 2 is congruent to 1 modulo 4 since its square root is 1 in the residue field of characteristic two. The powers \(1,\beta,\beta^2,\beta^4\) are linearly independent modulo 2. By Dirichlet's unit theorem the rank is two, and the finite torsion subgroup is cyclic. Thus every unit is one of these eight times a square.
+
+\subsection{Quadratic supports}
+
+Call \(U=uX^2+bX+w\in\mathbf Z[X]\) admissible when \(u,w\) are even, \(b\) is odd, and \(F\) is a square in \(\mathbf Q[X]/(U)\). This includes linear polynomials. Quadratics are separable since their discriminant is odd.
+
+\begin{lemma}\label{lem:curve1} For every admissible \(U\), \(4\mid u\). If in addition \(4\mid w\), then \(r^2=cU(\alpha)\) for some \(r\in K\) and some odd rational unit \(c\in\mathbf Z_{(2)}^\times\).
+
+\end{lemma}\begin{proof} Divide \(U\) by its odd content, which has no effect on either conclusion. We show that \(U(\alpha)\) is a unit times a square in \(\mathcal O_K\). Among identities
+\[
+ h^2 F-G^2=U H,\qquad h\in\mathcal O_K\setminus\{0\},\
+ G,H\in\mathcal O_K[X],
+\]
+choose one with minimal absolute norm of \(h\). There is at least one by clearing denominators. Evaluating at \(\alpha\) gives \(U(\alpha)(-H(\alpha))=G(\alpha)^2\).
+
+Let \(\pi\) be a prime element dividing both \(U(\alpha)\) and \(H(\alpha)\). It also divides \(G(\alpha)\). If \(\pi\mid h\), work modulo \(\pi\) and divide all three polynomials \(U,G,H\) by \(X-\alpha\), obtaining \(U_1,G_1,H_1\) with \(-G_1^2=U_1H_1\). The polynomial \(U_1\) is nonzero by primitivity and has degree at most one. Hence \(U_1\mid G_1\). Lifting yields \(G=US+\pi G'\) for integral polynomials. Then
+\[
+ \pi^2((h/\pi)^2F-G'^2)=U(H+2GS-US^2).
+\]
+By primitivity the right parenthesis is divisible by \(\pi^2\), contradicting minimality. Thus \(\pi\nmid h\). Differentiating the identity and evaluating at \(\alpha\) now gives \(\pi\mid F'(\alpha)\), so \(\pi\mid3\) by \(F'(\alpha)=3\alpha^2(2\alpha^3-3)\), \((2\alpha^3-3)^2=-27\) and \(\alpha^3=3(\beta^3-1)\).
+
+At 3 use \(3=\alpha^3(2-\beta^3)\). If \(l\) is the smallest index with coefficient \(z\) of \(U\) prime to 3, then
+\(U(\alpha)=\beta^{2l}(z+\alpha C)\) with \(C\in\mathcal O_K\). The second factor is prime to 3, hence coprime to \(-\beta^{2l}H(\alpha)\). Its product with this element is a square, so the desired assertion follows by unique factorization.
+
+We now have \(U(\alpha)=E_{ijk}R^2\). Modulo 2 the identity forces \(R\equiv\beta\), whence \(R^2\equiv\beta^2\pmod4\). Subtract \(\beta^2\), divide by 2 and reduce modulo 2. Since \(\beta^{-2}\equiv\beta+\beta^4\), we obtain
+\[
+ (u/2)\beta^2+(b-1)/2+(w/2)(\beta+\beta^4)
+    = i+j\beta+k\beta^4.
+\]
+Independence gives \(4\mid u\). When also \(4\mid w\), one has \(j=k=0\), so \(U(\alpha)\) is a square up to sign. Restoring the odd content \(g\) gives \(c=\pm1/g\) for the original polynomial. \end{proof}
+
+\begin{lemma}\label{lem:curve2} If \(U\) is admissible and \(4\mid w\), there exist an admissible \(B=pX^2+qX+r_0\), an odd rational unit \(m\), and a cubic \(G=aX^3+dX^2+eX+f\in\mathbf Z_{(2)}[X]\) such that
+\[
+ G^2-F=m U B^2,\qquad G\equiv X^3+1\pmod2.
+\]
+
+\end{lemma}\begin{proof} By Lemma~\ref{lem:curve1} write \(r^2=cU(\alpha)\) with \(c\ne0\). Define
+\[
+ T_0(X)=\tfrac23 X^3-1,
+ \qquad T_0(\alpha)=2\beta^3-3 .
+\]
+Since \(T_0(\alpha)^2=-3\), the pair \((T_0(\alpha)r,-3c)\) gives a second
+choice for \((r,c)\).
+
+For either choice solve the homogeneous linear system
+\[
+ A(\alpha)=r B(\alpha),\qquad
+ A,B\in\mathbf Q[X],\quad \deg A\le3,\quad \deg B\le2 .
+\]
+There are seven unknowns and six equations. Choose a nonzero solution. Both
+polynomials are nonzero since \(r\ne0\) and \(\alpha\) has degree six.
+The polynomial \(A^2-cUB^2\) vanishes at \(\alpha\), whence
+\[
+ A^2-cUB^2=\lambda F
+\]
+for some \(\lambda\in\mathbf Q\). The polynomial \(U\) has a simple root,
+so it cannot be a nonzero constant times a square of a rational function.
+Thus \(\lambda\ne0\). Use primes to denote the data for the second choice.
+In particular \(F\mid A'B-T_0AB'\).
+
+We show that at least one of \(\lambda,\lambda'\) is a square. Suppose both
+are nonsquares. The leading coefficient equation forces \(\deg U=2\) and
+\(\deg B=\deg B'=2\), since otherwise one of the multipliers is the square
+of a cubic coefficient. Write \(U=uT\) with \(T\) monic quadratic. Choose
+\(Y\in\mathbf Q[X]\) with \(F\equiv Y^2\pmod T\). The image of \(Y\) is
+invertible modulo \(T\) by irreducibility of \(F\). Let \(s\) be the
+linear remainder of \(A/Y\) modulo \(T\). Then \(s^2\equiv\lambda\pmod T\).
+It has degree one, for a constant remainder would give a rational square
+root of \(\lambda\). Thus \(s^2-\lambda\) is a nonzero constant multiple of
+\(T\). At the two distinct roots of \(T\), the values of \(s\) are the
+opposite square roots of \(\lambda\). This gives
+\[
+ \operatorname{Res}(T,A)=-\lambda\operatorname{Res}(T,Y).
+\]
+
+For clarity, use homogeneous resultants with degrees \(6,3,2,2\) assigned
+to \(F,A,B,U\), respectively. This convention also covers a vanishing
+cubic coefficient of \(A\). Reducing \(\lambda F=A^2-cUB^2\) first
+modulo \(A\), then modulo \(B\), gives
+\[
+\begin{aligned}
+ \lambda^3\operatorname{Res}(F,A)
+   &=(-c)^3\operatorname{Res}(U,A)\operatorname{Res}(B,A)^2,\\
+ \lambda^2\operatorname{Res}(F,B)&=\operatorname{Res}(B,A)^2 .
+\end{aligned}
+\]
+Since \(\operatorname{Res}(U,A)=u^3\operatorname{Res}(T,A)\), we obtain
+\[
+ \frac{\operatorname{Res}(F,A)}{\operatorname{Res}(F,B)}
+    =c^3u^3\operatorname{Res}(T,Y).
+\]
+The resultants with first argument \(F\) are ordinary resultants, as \(F\)
+is monic. They are nonzero because \(F\) is irreducible. The formula for the
+second choice multiplies the right side by \((-3)^3=-27\). On the other
+hand \(A'B\equiv T_0AB'\pmod F\) multiplies the left side by
+\(\operatorname{Res}(F,T_0)=N(2\beta^3-3)=27\). This is a contradiction.
+
+Choose a solution with \(\lambda=t^2\), and divide by \(t^2\). After scaling
+\(B\) to an integral polynomial \(Q\) with nonzero reduction modulo 2, take
+the least common positive denominator \(D\) of \(A/t\) and put \(G_1=DA/t\).
+In lowest terms we have
+\[
+ n(G_1^2-D^2 F)=m_1 U Q^2,
+ \qquad m_1,n\in\mathbf Z,\quad n\ne0.
+\]
+Here \(n\) is odd, since the reduction of \(UQ^2\) modulo 2 is nonzero.
+If \(D\) were even, \(G_1\) would have nonzero reduction. Its square
+could not equal a multiple of \(XQ^2\) over \(\mathbf F_2\), as all its
+nonzero terms have even degree. Hence \(D\) is odd. Comparing the odd powers
+now gives \(m_1\) odd and \(Q\equiv X\pmod2\), and the even powers give
+\(G_1\equiv X^3+1\pmod2\). Take \(G=G_1/D\), \(m=m_1/(nD^2)\), and
+rename \(Q\) as \(B\). The identity gives \(F\equiv G^2\pmod B\), proving
+admissibility. \end{proof}
+
+\subsection{The infinite descent}
+
+\begin{lemma}\label{lem:curve3} No admissible \(U\) satisfies \(2\le k=v(w)<v(u)\).
+
+\end{lemma}\begin{proof} Take such a polynomial with least \(k\), and apply Lemma~\ref{lem:curve2}. Matching coefficients of \(X,X^5,X^2,X^4\) gives
+\[
+\begin{aligned}
+ 2ef&=m(br_0^2+2wqr_0), \\ 2ad&=m(bp^2+2upq),\\
+ e^2+2df&=m(ur_0^2+2bqr_0+w(q^2+2pr_0)),\\
+ d^2+2ae&=m(wp^2+2bpq+u(q^2+2pr_0)).
+\end{aligned}
+\]
+The first two equations yield \(2e\equiv r_0^2,\ 2d\equiv p^2\pmod8\). Hence \(e^2\equiv r_0^2, d^2\equiv p^2\pmod8\). In the next two equations use \(2r_0\equiv r_0^2\) and \(2p\equiv p^2\pmod8\) for even arguments. This gives
+\[
+ w\equiv p^2,\qquad u\equiv r_0^2\pmod8.
+\]
+By Lemma~\ref{lem:curve1} applied to \(B\), \(4\mid p\), forcing \(k\ge3\). Also \(4\mid r_0\).
+
+Set \(j=\min(v(p),v(r_0),k-1)\ge2\). The first two equations give \(v(e),v(d)\ge 2j-1\). Reducing the last two equations modulo \(2^{j+2}\), since \(2j\ge j+2\), yields
+\[
+ 2bqr_0+wq^2\equiv0,\qquad 2bpq+uq^2\equiv0\pmod{2^{j+2}}.
+\]
+If \(j<k-1\), both \(p,r_0\) are divisible by \(2^{j+1}\), impossible. Hence \(j=k-1\) and these congruences give \(v(r_0)=k-1<v(p)\), contradicting minimality. \end{proof}
+
+\subsection{Starting the descent}
+
+Suppose \(x\notin\{0,2\}\). If \(v(x)\ge2\), take a primitive integral multiple of \(X-x\) in Lemma~\ref{lem:curve3}. It remains to consider \(v(x)=1\). Choose the sign so \(y\equiv3\pmod4\), and put
+\[
+ G_0=X^3-2X+3,\quad R=4X^2-X-6,\qquad
+ h=\frac{x(x-2)}{y+G_0(x)}.
+\]
+Then \(v(h)=v(x-2)=k\ge2\), because \(G_0(x)\equiv3\pmod4\). We have
+\[
+ F-G_0^2=X(X-2)R,\qquad y-G_0(x)=hR(x).
+\]
+It follows that
+\[
+ F-(G_0+hR)^2=R(X-x)U,\quad
+ U=\frac{X(X-2)-2hG_0-h^2R}{X-x}.
+\]
+The leading coefficient of \(U\) is \(-2h\), its linear coefficient is odd, and the constant coefficient is \(6h(1-h)/x\). Thus a primitive integral multiple is admissible with \(v(w)=k<v(u)=k+1\), contradicting Lemma~\ref{lem:curve3}. This proves Theorem~\ref{thm:curve}.
+
+\subsection{The four-term map}
+
+For the remaining primitive progression of positive integers
+\(6u^3,v^3,4w^3,9z^3\) or its reversal, adjacent
+terms are coprime, so \(v,z\) are odd. The progression identities give
+\[
+ u^3=2w^3-3z^3,\qquad v^3=8w^3-9z^3 .
+\]
+Set
+\[
+ X=2uw,\qquad D=vz,\qquad Y=16w^6-36w^3z^3+27z^6 .
+\]
+Direct substitution gives \(Y^2=X^6-3X^3D^3+9D^6\). As \(X/D>0\) is even
+at 2, the theorem forces \(X=2D\). Cubing \(uw=vz\) and substituting the
+progression identities gives
+\[
+ (2w^3-9z^3)(w^3-z^3)=0 .
+\]
+The first factor cannot vanish by the 2-adic valuations. The second cannot
+vanish since \(u^3>0\). This excludes the remaining progression (\src{GenusTwo}, \src{SexticClose}).
+
+\subsection{Exact scope of the curve calculation}
+The formal statement in \src{SexticStart} and \src{SexticFinal}
+uses integers \(U,D,Y\), odd \(D\), and
+\(Y^2=(2U)^6-3(2U)^3D^3+9D^6\). Its conclusion is \(U=0\)
+or \(U=D\). Dividing by \(D^6\) gives the rational formulation.
+Conversely \(v_2(x)\ge1\) permits \(x=2U/D\) with \(D\) odd, and
+\(D^3y\) is integral since its square is integral. Thus no assumption
+on the denominator of \(y\) has been added. The support calculation
+and halving step use \src{SexticSplit} and \src{SexticHalf}.
+
+\section{Conclusion and verification}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+After prime reduction, Proposition~\ref{prop:long} removes
+\(n\ge100\) for squares and \(n\ge34\) for odd exponents.
+Proposition~\ref{prop:oddlimits} removes all squares with \(34\le n\le99\)
+and restricts odd exponents for \(9\le n\le33\). The remaining squares
+are impossible by Proposition~\ref{prop:squares}, and every remaining
+prime exponent at least five is covered by Proposition~\ref{prop:high}.
+For cubes only \(4\le k\le14\) remain. The window in
+Section~\ref{sec:cubes} excludes \(12\le k\le14\). For \(4\le k\le11\)
+the same section gives either a contradiction or one of the two
+progressions mapped to the sextic. Both maps contradict
+Theorem~\ref{thm:curve}, as shown above.
+\end{proof}
+
+\paragraph{The statement checked in Lean.}
+The theorem \texttt{JSP546.erdos\_672} in \src{Erdos672} quantifies over
+natural \(a,d,k,\ell,y\) with exactly the hypotheses of
+Theorem~\ref{thm:main}. For the
+\href{https://github.com/google-deepmind/formal-conjectures/blob/3bc39c3ca064f803f3c959ece04039846e6b3b33/FormalConjectures/ErdosProblems/672.lean}{Formal Conjectures question},
+the map \(i\mapsto a+id\) is injective since \(d>0\). Products over the
+finite image and the index range agree. The
+\href{https://github.com/dawncx0825/JSP-000546/blob/b58a28b7276e8fd635c2f8cbfb987ceeb27322d5/checks/Answer.lean}{finite-set proof}
+therefore negates the existential counterexample statement.
+
+\paragraph{Reproducibility.}
+The \href{https://github.com/dawncx0825/JSP-000546/blob/dd98d13275dcf6375532dc907b1ec586c449e864/lean/BUILD.md}{build instructions}
+pin Lean 4.34.1, mathlib revision \texttt{d13f23b} and the imported
+OpenAI sources. A
+\href{https://github.com/dawncx0825/JSP-000546/tree/b58a28b7276e8fd635c2f8cbfb987ceeb27322d5/checks}{recorded replay}
+of the theorem from an empty Lean kernel environment checked
+124,583 reachable declarations. The only axioms were
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+That run used Lean's own kernel and cached compiled dependencies.
+The replay checks the formal proof. The separate Python scripts
+reproduce selected numerical tables and congruence tests in this
+exposition. Their scope is listed in the accompanying README.
+
+\paragraph{Attribution.}
+The author directed the work with extensive assistance from OpenAI Codex in exploration, implementation,
+checking and drafting. We use the spectral, cyclic and Eisenstein
+integer results of~\cite{OAI} and the four-term proof of~\cite{Piscitelli}.
+The maps in Sections~\ref{sec:cubes} and~\ref{sec:descent} are due
+to~\cite{BBGH}. This supplement describes the argument of~\cite{Lean}.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{BBGH} M. A. Bennett, N. Bruin, K. Gy\H{o}ry and L. Hajdu,
+\href{https://doi.org/10.1112/S0024611505015625}{Powers from products of consecutive terms in arithmetic progression},
+\emph{Proc. London Math. Soc.} (3) \textbf{92} (2006), 273--306, \S5.2.
+\bibitem{v1} dawncx0825,
+\href{https://github.com/dawncx0825/JSP-000546/blob/f099e49fcb2d4271068bc8839af42cb9d3cdacbd/paper/main.pdf}{Perfect powers in products of consecutive terms of a primitive arithmetic progression},
+version 1, 15 December 2026.
+\bibitem{Lean} dawncx0825,
+\href{https://github.com/dawncx0825/JSP-000546/tree/dd98d13275dcf6375532dc907b1ec586c449e864/lean}{Lean proof of \Erdos{} Problem 672},
+revision \texttt{dd98d13275dcf6375532dc907b1ec586c449e864}.
+\bibitem{OAI} OpenAI, \href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean}{OpenAI/math, Lean sources},
+revision \texttt{d8a83e95f2784780115951f4e26343f0de305676}.
+\bibitem{Piscitelli} M. Piscitelli,
+\href{https://github.com/herakles-dev/erdos672-four-squares-lean/tree/68adec55180c6103ac5511a5c91c84b25a5044f9}{Lean proof for four terms of \Erdos{} Problem 672},
+revision \texttt{68adec55180c6103ac5511a5c91c84b25a5044f9},
+adapted to Lean 4.34.1 in~\cite{Lean}.
+\end{thebibliography}
+
+\end{document}

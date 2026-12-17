@@ -8,6 +8,12 @@ The paper applies [OpenAI's absolute spectral height inequality, Theorem 2.1](ht
 
 Run `python3 scripts/verify.py` from this directory with Python 3.9 or later and assertions enabled. The standard library suffices. The script checks the numerical inequalities using exact rational intervals. It does not check the spectral theorem or the proof as a whole. To rebuild the PDF, run `tectonic paper/main.tex`.
 
+## A second proof in mathematical form
+
+[Supplement, 17 December 2026 (PDF)](supplement/JSP546-supplement.pdf) · [LaTeX source](supplement/JSP546-supplement.tex) · [Arithmetic checks and instructions](supplement/README.md)
+
+The supplement presents the argument formalized in Lean. Theorem 1.1 covers the same range as Theorem 1 of the first paper. Section 1 gives a table of cases. Sections 2–3 derive the height bounds, Sections 4–6 treat short progressions, and Section 7 gives the descent on the sextic. The six Python scripts reproduce selected computations independently of the Lean build.
+
 ## Lean proof of the full statement
 
 [Proof guide](lean/README.md) · [Main theorem](lean/JSP546/Erdos672.lean) · [Build](lean/BUILD.md) · [Axiom report](lean/axioms.txt) · [Additional checks](checks/README.md)
